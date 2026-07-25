@@ -75,11 +75,33 @@
   }
   .tagline { font-size: 14px; color: var(--ink2); margin-top: 3px; }
   .frame {
+    position: relative;
     background: var(--ocean);
     border-radius: 18px;
     padding: 10px;
     box-shadow: 0 1px 2px rgba(13, 58, 84, 0.10), 0 6px 24px rgba(13, 58, 84, 0.12);
   }
+  .plan-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(234, 242, 249, 0.14);
+    color: #EAF2F9;
+    border: 1px solid rgba(234, 242, 249, 0.45);
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .plan-toggle[aria-pressed="true"] {
+    background: #EAF2F9;
+    color: #092E44;
+    border-color: #EAF2F9;
+  }
+  .plan-toggle:focus-visible { outline: 2px solid #EAF2F9; outline-offset: 2px; }
   canvas.main { width: 100%; display: block; border-radius: 12px; background: var(--ocean); }
   .go {
     display: flex;
@@ -207,7 +229,10 @@
     </div>
   </div>
 
-  <div class="frame"><canvas class="main" id="cv" width="1000" height="700"></canvas></div>
+  <div class="frame">
+    <canvas class="main" id="cv" width="1000" height="700"></canvas>
+    <button class="plan-toggle" id="plan" aria-pressed="false">⊞ Plan</button>
+  </div>
 
   <button class="go" id="go">✦&nbsp; Nouvelle courbe</button>
 
@@ -280,6 +305,7 @@ const FAMILIES = [
   },
 
   { label: 'Rosace (rhodonéa)',
+    sys: 'polar',
     watch: "L'angle θ tourne régulièrement autour du centre pendant que le rayon r grandit et rétrécit comme un cosinus. Chaque aller-retour du rayon dessine un pétale.",
     math: "C'est une courbe en coordonnées polaires : au lieu de repérer un point par (x, y), on le repère par sa distance au centre r et son angle θ. Petit théorème surprenant : si k est un entier impair la rosace a k pétales, s'il est pair elle en a 2k ; et si k est une fraction p/q, il faut q tours complets pour qu'elle se referme.",
     world: "On retrouve ces formes dans les diagrammes de rayonnement des antennes, la disposition des pétales de certaines fleurs, et les rosaces des cathédrales gothiques qui leur ont donné leur nom.",
@@ -401,6 +427,7 @@ const FAMILIES = [
   },
 
   { label: 'Spirale logarithmique',
+    sys: 'polar',
     watch: "La spirale du nautile. À chaque fraction de tour, le rayon est multiplié par le même facteur : la spirale grandit sans jamais changer de forme.",
     math: "r = e^(bθ) : le rayon croît exponentiellement avec l'angle. Cette spirale est « équiangle » : elle coupe tous les rayons issus du centre sous le même angle. Et elle est autosimilaire : zoomer sur son centre redonne exactement la même spirale, à l'infini. Jacques Bernoulli l'admirait tant qu'il la voulait gravée sur sa tombe : Eadem mutata resurgo — « changée, je renais identique ».",
     world: "La coquille du nautile grandit ainsi car l'animal s'agrandit sans changer de proportions. Même logique pour les bras des galaxies spirales, l'œil des cyclones, et le vol du faucon qui fond sur sa proie en gardant celle-ci sous le même angle de vue.",
@@ -418,6 +445,7 @@ const FAMILIES = [
   },
 
   { label: 'Cardioïde et limaçons',
+    sys: 'polar',
     watch: "Le rayon oscille autour d'une valeur moyenne pendant que l'angle tourne. Selon que l'oscillation dépasse ou non cette moyenne, la courbe forme une pointe, une boucle intérieure, ou reste lisse.",
     math: "r = a + b·cos θ, la famille des limaçons de Pascal. Trois régimes : a = b donne la cardioïde et sa pointe (le rayon s'annule juste un instant) ; a < b fait passer le rayon en négatif, d'où une boucle intérieure ; a > b garde une courbe lisse. Un seul paramètre à franchir, et la forme change de nature — les mathématiciens appellent cela une bifurcation.",
     world: "La cardioïde est partout : c'est le reflet lumineux au fond d'une tasse de café, la zone de sensibilité des micros « cardioïdes » de studio, et le grand cœur central de la fractale de Mandelbrot.",
@@ -473,6 +501,7 @@ const FAMILIES = [
   },
 
   { label: 'Papillon de Fay',
+    sys: 'polar',
     watch: "Une courbe polaire où trois termes se disputent le rayon : une respiration exponentielle, une oscillation rapide qui découpe les ailes, et une modulation très lente qui fait que chaque tour diffère du précédent.",
     math: "Découverte par Temple Fay en 1989, cette formule mélange e^(cos θ), un cosinus et une puissance cinquième de sinus. Le terme sin⁵(θ/12) a une période de 24π : il faut 12 tours complets pour que le motif entier apparaisse. C'est un bel exemple de superposition de périodes différentes.",
     world: "Le papillon montre qu'une formule d'une ligne peut engendrer une forme organique et vivante — c'est exactement la démarche de l'art génératif, et une porte d'entrée ludique vers les mathématiques expérimentales sur ordinateur.",
@@ -513,7 +542,94 @@ chipDefs.forEach(cd => {
 
 const N = 6000;
 let anim = null;
+let showGrid = false;
+let cur = null;
+let lastIdx = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const niceStep = (range, target) => {
+  const raw = range / target;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p;
+};
+const fmt = v => String(parseFloat(v.toPrecision(3)));
+
+function drawGrid() {
+  const { sc, ox, oy, sys } = cur;
+  const W = cv.width, H = cv.height;
+  const x2s = x => x * sc + ox;
+  const y2s = y => H - (y * sc + oy);
+  const s2x = X => (X - ox) / sc;
+  const s2y = Y => (H - Y - oy) / sc;
+  const grid = 'rgba(234,242,249,0.11)', axis = 'rgba(234,242,249,0.40)', txt = 'rgba(234,242,249,0.70)';
+  ctx.font = '15px system-ui, sans-serif';
+  ctx.lineWidth = 1;
+  if (sys === 'polar') {
+    const cx = x2s(0), cy = y2s(0);
+    let rmax = 0;
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(([X, Y]) => {
+      rmax = Math.max(rmax, Math.hypot(s2x(X), s2y(Y)));
+    });
+    const step = niceStep(rmax, 4);
+    ctx.fillStyle = txt;
+    for (let r = step; r <= rmax; r += step) {
+      ctx.beginPath(); ctx.arc(cx, cy, r * sc, 0, TAU);
+      ctx.strokeStyle = grid; ctx.stroke();
+      const lx = cx + r * sc + 5;
+      if (lx < W - 30 && cy > 20 && cy < H - 10) ctx.fillText('r=' + fmt(r), lx, cy - 7);
+    }
+    for (let a = 0; a < 360; a += 30) {
+      const th = a * Math.PI / 180;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(th) * rmax * sc, cy - Math.sin(th) * rmax * sc);
+      ctx.strokeStyle = a % 90 === 0 ? axis : grid; ctx.stroke();
+    }
+    ctx.fillStyle = txt;
+    if (cy > 20 && cy < H - 10) { ctx.fillText('0°', W - 34, cy - 7); ctx.fillText('180°', 10, cy - 7); }
+    if (cx > 30 && cx < W - 40) { ctx.fillText('90°', cx + 7, 22); ctx.fillText('270°', cx + 7, H - 10); }
+  } else {
+    const xMin = s2x(0), xMax = s2x(W), yMin = s2y(H), yMax = s2y(0);
+    const step = niceStep(Math.max(xMax - xMin, yMax - yMin), 8);
+    ctx.fillStyle = txt;
+    for (let x = Math.ceil(xMin / step) * step; x <= xMax; x += step) {
+      const X = x2s(x), isAxis = Math.abs(x) < step / 2;
+      ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H);
+      ctx.strokeStyle = isAxis ? axis : grid; ctx.stroke();
+      if (!isAxis && X < W - 24) ctx.fillText(fmt(x), X + 4, H - 10);
+    }
+    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
+      const Y = y2s(y), isAxis = Math.abs(y) < step / 2;
+      ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y);
+      ctx.strokeStyle = isAxis ? axis : grid; ctx.stroke();
+      if (!isAxis && Y > 20) ctx.fillText(fmt(y), 8, Y - 5);
+    }
+    const X0 = x2s(0), Y0 = y2s(0);
+    ctx.fillStyle = txt;
+    if (X0 > 0 && X0 < W - 20) ctx.fillText('y', X0 + 6, 20);
+    if (Y0 > 24 && Y0 < H) ctx.fillText('x', W - 20, Y0 - 7);
+    if (X0 > 0 && X0 < W && Y0 > 0 && Y0 < H - 18) ctx.fillText('0', X0 + 5, Y0 + 17);
+  }
+}
+
+function render(upTo) {
+  lastIdx = upTo;
+  const { P, color } = cur;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (showGrid) drawGrid();
+  ctx.beginPath();
+  ctx.moveTo(P[0][0], P[0][1]);
+  for (let i = 1; i <= upTo; i++) ctx.lineTo(P[i][0], P[i][1]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  if (upTo < N) {
+    const [px, py] = P[upTo];
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, TAU);
+    ctx.fillStyle = '#FFD68B';
+    ctx.fill();
+  }
+}
 
 function generate() {
   cancelAnimationFrame(anim);
@@ -541,29 +657,24 @@ function generate() {
   const ox = (cv.width - w * sc) / 2 - minX * sc;
   const oy = (cv.height - h * sc) / 2 - minY * sc;
   const P = pts.map(([x, y]) => [x * sc + ox, cv.height - (y * sc + oy)]);
+  cur = { P, color, sc, ox, oy, sys: fam.sys || 'cart' };
 
   let idx = 0;
   const step = reduced ? N : Math.max(4, Math.round(N / 260));
   function frame() {
     idx = Math.min(idx + step, N);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.beginPath();
-    ctx.moveTo(P[0][0], P[0][1]);
-    for (let i = 1; i <= idx; i++) ctx.lineTo(P[i][0], P[i][1]);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    if (idx < N) {
-      const [px, py] = P[idx];
-      ctx.beginPath();
-      ctx.arc(px, py, 4, 0, TAU);
-      ctx.fillStyle = '#FFD68B';
-      ctx.fill();
-      anim = requestAnimationFrame(frame);
-    }
+    render(idx);
+    if (idx < N) anim = requestAnimationFrame(frame);
   }
   frame();
 }
+
+const planBtn = document.getElementById('plan');
+planBtn.addEventListener('click', () => {
+  showGrid = !showGrid;
+  planBtn.setAttribute('aria-pressed', String(showGrid));
+  if (cur) render(lastIdx);
+});
 
 document.getElementById('go').addEventListener('click', generate);
 generate();
