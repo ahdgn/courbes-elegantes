@@ -2,11 +2,22 @@
 
 Générateur pédagogique de courbes mathématiques, à l'esthétique inspirée de l'océan.
 
-Une application web autonome (un seul fichier `index.html`, aucune dépendance) qui tire au hasard une formule parmi 12 familles de courbes — Lissajous, rosaces, spirographe, épitrochoïde, hypocycloïde, harmonographe, mélange harmonique, spirale logarithmique, cardioïde, superellipse, trochoïde, papillon de Fay — puis anime son tracé et affiche :
+Une application web autonome (un seul fichier `index.html`, aucune dépendance) qui tire au hasard une formule mathématique, anime son tracé et l'explique. La progression est organisée en **5 paliers**, du plus accessible au plus virtuose :
 
-- la formule exacte avec les paramètres tirés au sort ;
-- une note contextuelle liée au tirage ;
-- trois volets pédagogiques : *Ce que vous regardez*, *L'idée mathématique*, *Dans le monde réel*.
+| Palier | Thème | Familles |
+|---|---|---|
+| 1 · Fondations | Lire un graphe y = f(x) | droite, parabole, cubique, hyperbole, exponentielle, sinusoïde |
+| 2 · Formes fermées | Paramétrique et polaire | cercle/ellipse, Lissajous, rosaces, cardioïde |
+| 3 · Mécanique | Cercles qui roulent | spirographe, épitrochoïde, hypocycloïde, trochoïde |
+| 4 · Croissance | Spirales et amortissement | Archimède, Fermat, spirale logarithmique, harmonographe, mélange harmonique |
+| 5 · Virtuose | Le bestiaire | lemniscate, rose de Maurer, folium de Descartes, superellipse, papillon de Fay |
+
+Pour chaque courbe :
+
+- la **formule exacte** avec les paramètres tirés au sort ;
+- une **note contextuelle** liée au tirage ;
+- trois volets pédagogiques : *Ce que vous regardez*, *L'idée mathématique*, *Dans le monde réel* ;
+- l'option **« ⊞ Plan »** qui affiche le repère adapté (grille cartésienne graduée ou repère polaire).
 
 ## Utilisation
 
