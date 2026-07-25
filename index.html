@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courbes élégantes · Nautilus</title>
+</head>
+<body>
+<style>
+  :root {
+    --page: #F7FAFC;
+    --card: #FFFFFF;
+    --marine: #0D3B54;
+    --bleu: #00649B;
+    --azur: #008CD2;
+    --brume: #9BB4D2;
+    --pale: #D7E1ED;
+    --encre: #231F20;
+    --texte2: #4E6273;
+    --bord: #D7E1ED;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0B2536;
+      --card: #10344A;
+      --marine: #092A3D;
+      --bleu: #7FC4E8;
+      --azur: #35A8E0;
+      --brume: #9BB4D2;
+      --pale: #1E4A63;
+      --encre: #E8F1F7;
+      --texte2: #A8BFCE;
+      --bord: #1E4A63;
+    }
+  }
+  :root[data-theme="light"] {
+    --page: #F7FAFC; --card: #FFFFFF; --marine: #0D3B54; --bleu: #00649B;
+    --azur: #008CD2; --brume: #9BB4D2; --pale: #D7E1ED; --encre: #231F20;
+    --texte2: #4E6273; --bord: #D7E1ED;
+  }
+  :root[data-theme="dark"] {
+    --page: #0B2536; --card: #10344A; --marine: #092A3D; --bleu: #7FC4E8;
+    --azur: #35A8E0; --brume: #9BB4D2; --pale: #1E4A63; --encre: #E8F1F7;
+    --texte2: #A8BFCE; --bord: #1E4A63;
+  }
+  html, body { background: var(--page); }
+  body {
+    color: var(--encre);
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 14px 48px;
+  }
+  .head {
+    width: min(680px, 100%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .head img { width: 52px; height: 52px; flex: none; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brume);
+    font-weight: bold;
+  }
+  h1 {
+    font-family: "Century Gothic", CenturyGothic, "Questrial", "Trebuchet MS", Arial, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--bleu);
+    letter-spacing: 0.01em;
+    margin-top: 2px;
+    text-wrap: balance;
+  }
+  .frame {
+    width: min(680px, 100%);
+    background: var(--marine);
+    border-radius: 16px;
+    padding: 10px;
+  }
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+    background: var(--marine);
+  }
+  .bar {
+    width: min(680px, 100%);
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  select {
+    flex: 1 1 200px;
+    background: var(--card);
+    color: var(--encre);
+    border: 1px solid var(--bord);
+    border-radius: 24px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button {
+    flex: 1 1 200px;
+    background: var(--azur);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 24px;
+    padding: 14px 26px;
+    font-family: "Century Gothic", CenturyGothic, "Trebuchet MS", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(0.98); }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+  .info {
+    width: min(680px, 100%);
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--bord);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .family {
+    font-family: "Century Gothic", CenturyGothic, "Trebuchet MS", Arial, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--bleu);
+    margin: 2px 0 12px;
+  }
+  .formula {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 16.5px;
+    line-height: 1.9;
+    color: var(--bleu);
+    background: color-mix(in srgb, var(--pale) 40%, transparent);
+    border-left: 3px solid var(--azur);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 16px;
+    overflow-x: auto;
+  }
+  .note {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--texte2);
+  }
+  .learn {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid var(--bord);
+    padding-top: 16px;
+  }
+  .lbl {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: var(--azur);
+    margin-bottom: 4px;
+  }
+  .learn p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--encre);
+    max-width: 64ch;
+  }
+  .foot {
+    margin-top: 22px;
+    font-size: 11.5px;
+    color: var(--brume);
+    letter-spacing: 0.06em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+  }
+</style>
+
+<div class="head">
+  <img alt="Logo Nautilus" src="data:image/png;base64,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">
+  <div>
+    <div class="eyebrow">Nautilus Energy · Laboratoire de mathématiques</div>
+    <h1>Courbes élégantes</h1>
+  </div>
+</div>
+
+<div class="frame"><canvas id="cv" width="1000" height="700"></canvas></div>
+
+<div class="bar">
+  <select id="fam" aria-label="Choisir une famille de courbes"><option value="-1">✦ Famille au hasard</option></select>
+  <button id="go">Nouvelle courbe</button>
+</div>
+
+<div class="info">
+  <div class="eyebrow">Famille</div>
+  <div class="family" id="family"></div>
+  <div class="formula" id="formula"></div>
+  <p class="note" id="note"></p>
+  <div class="learn">
+    <div><div class="lbl">Ce que vous regardez</div><p id="watch"></p></div>
+    <div><div class="lbl">L'idée mathématique</div><p id="mathidea"></p></div>
+    <div><div class="lbl">Dans le monde réel</div><p id="world"></p></div>
+  </div>
+</div>
+
+<p class="foot">Chaque courbe est engendrée par une formule tirée au hasard — Nautilus Energy</p>
+
+<script>
+"use strict";
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const TAU = Math.PI * 2;
+
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rf = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[ri(0, arr.length - 1)];
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const deg = '°';
+
+const COLORS = ['#FFFFFF', '#D7E1ED', '#9BB4D2', '#FFD68B', '#F49565', '#6FC5F0'];
+
+// Chaque famille : { label, watch, math, world, make() -> { fn, tMax, formula, note } }
+const FAMILIES = [
+
+  { label: 'Courbe de Lissajous',
+    watch: "Un point dont la position horizontale et la position verticale oscillent chacune comme un sinus, mais à des vitesses différentes. En se combinant, ces deux va-et-vient tissent une grille de boucles entrelacées.",
+    math: "C'est une courbe paramétrée : x et y sont deux fonctions d'un « temps » t. Quand le rapport des fréquences a/b est une fraction simple, les deux oscillations se resynchronisent périodiquement et la courbe se referme. Avec un rapport irrationnel, elle ne se refermerait jamais et finirait par remplir tout le carré.",
+    world: "C'est la figure qu'affiche un oscilloscope quand on lui envoie deux signaux électriques : les ingénieurs lisent d'un coup d'œil le rapport de fréquences et le déphasage. Jules Lissajous les produisait dès 1857 avec des miroirs fixés sur des diapasons.",
+    make() {
+      let a = ri(1, 9), b = ri(1, 9);
+      while (gcd(a, b) > 1 || a === b) { a = ri(1, 9); b = ri(1, 9); }
+      const phi = ri(0, 12) * 15, phiRad = phi * Math.PI / 180;
+      return {
+        fn: t => [Math.sin(a * t + phiRad), Math.sin(b * t)],
+        tMax: TAU,
+        formula: `x(t) = sin(${a}t + ${phi}${deg})<br>y(t) = sin(${b}t)`,
+        note: `Fréquences ${a} et ${b} : pendant que x fait ${a} aller-retours, y en fait ${b}, puis tout recommence.`
+      };
+    }
+  },
+
+  { label: 'Rosace (rhodonéa)',
+    watch: "L'angle θ tourne régulièrement autour du centre pendant que le rayon r grandit et rétrécit comme un cosinus. Chaque aller-retour du rayon dessine un pétale.",
+    math: "C'est une courbe en coordonnées polaires : au lieu de repérer un point par (x, y), on le repère par sa distance au centre r et son angle θ. Petit théorème surprenant : si k est un entier impair la rosace a k pétales, s'il est pair elle en a 2k ; et si k est une fraction p/q, il faut q tours complets pour qu'elle se referme.",
+    world: "On retrouve ces formes dans les diagrammes de rayonnement des antennes, la disposition des pétales de certaines fleurs, et les rosaces des cathédrales gothiques qui leur ont donné leur nom.",
+    make() {
+      let n = ri(2, 9), d = ri(1, 7);
+      while (gcd(n, d) > 1) { n = ri(2, 9); d = ri(1, 7); }
+      const k = d === 1 ? `${n}` : `${n}/${d}`;
+      return {
+        fn: t => { const r = Math.cos(n / d * t); return [r * Math.cos(t), r * Math.sin(t)]; },
+        tMax: TAU * d,
+        formula: `r(θ) = cos(${k}·θ)`,
+        note: d === 1
+          ? `Avec k = ${n} (${n % 2 ? 'impair' : 'pair'}), la rosace a ${n % 2 ? n : 2 * n} pétales.`
+          : `Avec k = ${k}, la courbe doit faire ${d} tours complets avant de se refermer.`
+      };
+    }
+  },
+
+  { label: 'Spirographe (hypotrochoïde)',
+    watch: "Un petit cercle roule à l'intérieur d'un grand cercle, et l'on suit la trajectoire d'un point fixé au petit cercle — exactement le trou du stylo dans le jouet Spirographe.",
+    math: "La position du stylo est la somme de deux rotations : celle du centre du petit cercle, et celle du stylo autour de ce centre. Le nombre de tours nécessaires pour que le dessin se referme dépend du PGCD des deux rayons : c'est de l'arithmétique déguisée en dessin.",
+    world: "Au-delà du jouet, ces courbes décrivent le mouvement des trains d'engrenages, et servent à graver les guillochis — ces fins entrelacs qui protègent billets de banque et passeports de la contrefaçon.",
+    make() {
+      const R = ri(4, 12);
+      let r = ri(1, R - 1);
+      while (gcd(R, r) > 1) r = ri(1, R - 1);
+      const d = rf(0.4, 1.6) * r;
+      const laps = r, q = (R - r) / r;
+      return {
+        fn: t => [(R - r) * Math.cos(t) + d * Math.cos(q * t),
+                  (R - r) * Math.sin(t) - d * Math.sin(q * t)],
+        tMax: TAU * laps,
+        formula: `x(t) = ${R - r}·cos(t) + ${d.toFixed(1)}·cos(${q.toFixed(2)}t)<br>` +
+                 `y(t) = ${R - r}·sin(t) − ${d.toFixed(1)}·sin(${q.toFixed(2)}t)`,
+        note: `Un cercle de rayon ${r} roule dans un cercle de rayon ${R} ; le stylo est à ${d.toFixed(1)} du centre. Fermeture après ${laps} tour${laps > 1 ? 's' : ''}.`
+      };
+    }
+  },
+
+  { label: 'Épitrochoïde',
+    watch: "Le même mécanisme que le spirographe, mais cette fois le petit cercle roule à l'extérieur du grand. Les boucles se déploient vers le dehors au lieu de se creuser vers le dedans.",
+    math: "Toujours deux rotations additionnées — seul un signe change dans les formules par rapport à l'hypotrochoïde. Vue depuis la Terre, la trajectoire apparente d'une autre planète est une épitrochoïde : c'est ce qui rendait le mouvement des planètes si mystérieux avant Copernic.",
+    world: "Le carter du moteur rotatif Wankel (celui des Mazda RX) a exactement cette forme, et les « rétrogradations » des planètes dans le ciel nocturne en sont le grand exemple astronomique.",
+    make() {
+      const R = ri(3, 9);
+      let r = ri(1, 6);
+      while (gcd(R, r) > 1) r = ri(1, 6);
+      const d = rf(0.4, 1.4) * r;
+      const laps = r, q = (R + r) / r;
+      return {
+        fn: t => [(R + r) * Math.cos(t) - d * Math.cos(q * t),
+                  (R + r) * Math.sin(t) - d * Math.sin(q * t)],
+        tMax: TAU * laps,
+        formula: `x(t) = ${R + r}·cos(t) − ${d.toFixed(1)}·cos(${q.toFixed(2)}t)<br>` +
+                 `y(t) = ${R + r}·sin(t) − ${d.toFixed(1)}·sin(${q.toFixed(2)}t)`,
+        note: `Un cercle de rayon ${r} roule autour d'un cercle de rayon ${R} : ${R} boucle${R > 1 ? 's' : ''} se forment en ${laps} tour${laps > 1 ? 's' : ''}.`
+      };
+    }
+  },
+
+  { label: 'Hypocycloïde à pointes',
+    watch: "Le cas limite du spirographe : le point suivi est exactement sur le bord du petit cercle. Chaque fois qu'il touche le grand cercle, sa vitesse s'annule un instant — cela crée une pointe.",
+    math: "Si le grand rayon vaut k fois le petit, la courbe a k pointes : 3 donne la deltoïde, 4 l'astroïde. L'astroïde cache une équation d'une élégance rare : x^(2/3) + y^(2/3) = 1 — une cousine du cercle où les carrés sont remplacés par des puissances 2/3.",
+    world: "L'astroïde apparaît comme l'enveloppe d'une échelle qui glisse le long d'un mur : toutes les positions successives de l'échelle dessinent cette courbe en creux.",
+    make() {
+      const k = ri(3, 8), R = k, r = 1;
+      const q = R - r;
+      return {
+        fn: t => [q * Math.cos(t) + r * Math.cos(q * t),
+                  q * Math.sin(t) - r * Math.sin(q * t)],
+        tMax: TAU,
+        formula: `x(t) = ${q}·cos(t) + cos(${q}t)<br>y(t) = ${q}·sin(t) − sin(${q}t)`,
+        note: k === 3 ? `k = 3 : c'est la deltoïde, aux trois pointes.` :
+              k === 4 ? `k = 4 : c'est l'astroïde, d'équation x^(2/3) + y^(2/3) = 1.` :
+              `k = ${k} : une étoile à ${k} pointes.`
+      };
+    }
+  },
+
+  { label: 'Harmonographe',
+    watch: "Deux pendules dessinent ensemble : l'un déplace la feuille, l'autre le stylo. Leurs oscillations s'amortissent peu à peu — la courbe spirale lentement vers le centre en tissant des entrelacs.",
+    math: "Chaque pendule oscille comme un sinus, multiplié par une décroissance exponentielle e^(−dt) qui traduit le frottement. Et le détail qui change tout : une fréquence très légèrement décalée (3,02 au lieu de 3) fait tourner la figure sur elle-même à chaque passage. Sans ce décalage, le stylo repasserait toujours au même endroit.",
+    world: "Ces machines ont fasciné les salons victoriens du XIXᵉ siècle. Aujourd'hui, le même modèle mathématique — oscillation amortie — décrit une corde de guitare qui s'éteint, une suspension de voiture ou un pont qui vibre.",
+    make() {
+      const f1 = ri(1, 6), f2 = ri(1, 6);
+      const eps = rf(0.005, 0.03);
+      const phi = ri(0, 12) * 15, phiRad = phi * Math.PI / 180;
+      const dmp = rf(0.002, 0.006);
+      return {
+        fn: t => {
+          const e = Math.exp(-dmp * t);
+          return [Math.sin((f1 + eps) * t + phiRad) * e, Math.sin(f2 * t) * e];
+        },
+        tMax: 250,
+        formula: `x(t) = sin(${(f1 + eps).toFixed(2)}t + ${phi}${deg})·e<sup>−${dmp.toFixed(3)}t</sup><br>` +
+                 `y(t) = sin(${f2}t)·e<sup>−${dmp.toFixed(3)}t</sup>`,
+        note: `Rapport de fréquences proche de ${f1}/${f2}, avec un décalage de ${eps.toFixed(3)} qui fait lentement pivoter la figure.`
+      };
+    }
+  },
+
+  { label: 'Mélange harmonique',
+    watch: "Deux rotations superposées : un grand cercle parcouru à une fréquence, un plus petit à une autre. Le point suit la somme des deux mouvements — comme une planète et sa lune vues de loin.",
+    math: "C'est la brique de base des séries de Fourier : le théorème de Fourier affirme que n'importe quelle courbe fermée peut s'écrire comme une somme de rotations circulaires — des « épicycles ». Ici il n'y en a que deux, et déjà la variété des formes est étonnante.",
+    world: "Ce principe fait tourner le monde numérique : JPEG et MP3 compressent images et sons en gardant les « grands cercles » et en jetant les petits. Et dès 1873, Lord Kelvin construisait des machines à engrenages qui sommaient des rotations pour prédire les marées.",
+    make() {
+      const a = ri(1, 7);
+      let b = ri(2, 11);
+      while (gcd(a, b) > 1) b = ri(2, 11);
+      const p = ri(2, 4), q = ri(2, 4);
+      return {
+        fn: t => [Math.cos(a * t) + Math.cos(b * t) / p,
+                  Math.sin(a * t) + Math.sin(b * t) / q],
+        tMax: TAU,
+        formula: `x(t) = cos(${a}t) + cos(${b}t)/${p}<br>y(t) = sin(${a}t) + sin(${b}t)/${q}`,
+        note: `Une rotation de fréquence ${a} portant une rotation de fréquence ${b}, ${Math.abs(b - a)} fois plus ${b > a ? 'rapide' : 'lente'} et plus petite.`
+      };
+    }
+  },
+
+  { label: 'Spirale logarithmique',
+    watch: "La spirale du nautile — celle de notre logo. À chaque fraction de tour, le rayon est multiplié par le même facteur : la spirale grandit sans jamais changer de forme.",
+    math: "r = e^(bθ) : le rayon croît exponentiellement avec l'angle. Cette spirale est « équiangle » : elle coupe tous les rayons issus du centre sous le même angle. Et elle est autosimilaire : zoomer sur son centre redonne exactement la même spirale, à l'infini. Jacques Bernoulli l'admirait tant qu'il la voulait gravée sur sa tombe : Eadem mutata resurgo — « changée, je renais identique ».",
+    world: "La coquille du nautile grandit ainsi car l'animal s'agrandit sans changer de proportions. Même logique pour les bras des galaxies spirales, l'œil des cyclones, et le vol du faucon qui fond sur sa proie en gardant celle-ci sous le même angle de vue.",
+    make() {
+      const b = rf(0.10, 0.22);
+      const turns = ri(4, 6);
+      const growth = Math.exp(b * TAU);
+      return {
+        fn: t => { const r = Math.exp(b * t); return [r * Math.cos(t), r * Math.sin(t)]; },
+        tMax: TAU * turns,
+        formula: `r(θ) = e<sup>${b.toFixed(2)}·θ</sup>`,
+        note: `À chaque tour complet, le rayon est multiplié par e^(${b.toFixed(2)}×2π) ≈ ${growth.toFixed(1)}. Ici, ${turns} tours.`
+      };
+    }
+  },
+
+  { label: 'Cardioïde et limaçons',
+    watch: "Le rayon oscille autour d'une valeur moyenne pendant que l'angle tourne. Selon que l'oscillation dépasse ou non cette moyenne, la courbe forme une pointe, une boucle intérieure, ou reste lisse.",
+    math: "r = a + b·cos θ, la famille des limaçons de Pascal. Trois régimes : a = b donne la cardioïde et sa pointe (le rayon s'annule juste un instant) ; a < b fait passer le rayon en négatif, d'où une boucle intérieure ; a > b garde une courbe lisse. Un seul paramètre à franchir, et la forme change de nature — les mathématiciens appellent cela une bifurcation.",
+    world: "La cardioïde est partout : c'est le reflet lumineux au fond d'une tasse de café, la zone de sensibilité des micros « cardioïdes » de studio, et le grand cœur central de la fractale de Mandelbrot.",
+    make() {
+      const a = ri(1, 3), b = ri(1, 3);
+      return {
+        fn: t => { const r = a + b * Math.cos(t); return [r * Math.cos(t), r * Math.sin(t)]; },
+        tMax: TAU,
+        formula: `r(θ) = ${a} + ${b}·cos(θ)`,
+        note: a === b ? `a = b = ${a} : c'est la cardioïde, avec sa pointe caractéristique.` :
+              a < b ? `a < b : le rayon devient négatif par moments, ce qui crée la boucle intérieure.` :
+              `a > b : le rayon ne s'annule jamais, la courbe reste lisse.`
+      };
+    }
+  },
+
+  { label: 'Superellipse de Lamé',
+    watch: "Un carré qui rêve d'être un cercle. Un seul exposant n règle le « gonflage » de la forme : n = 2 donne l'ellipse, plus grand tend vers le rectangle arrondi, plus petit creuse une étoile.",
+    math: "|x/a|ⁿ + |y/b|ⁿ = 1 : on prend l'équation du cercle et on remplace les carrés par une puissance n quelconque. Une idée toute simple — changer un exposant — qui engendre un continuum de formes entre le losange, le cercle et le carré.",
+    world: "Le designer danois Piet Hein l'a rendue célèbre en dessinant la place Sergels Torg à Stockholm avec une superellipse. Aujourd'hui, les icônes « squircle » de vos smartphones en sont — un compromis élégant entre carré et cercle.",
+    make() {
+      const n = pick([rf(0.6, 0.9), rf(1.2, 1.8), rf(2.5, 5)]);
+      const a = 1, b = pick([1, 1, rf(0.6, 0.9)]);
+      const e = 2 / n;
+      const sp = (v, ex) => Math.sign(v) * Math.pow(Math.abs(v), ex);
+      return {
+        fn: t => [a * sp(Math.cos(t), e), b * sp(Math.sin(t), e)],
+        tMax: TAU,
+        formula: `|x/${a}|<sup>${n.toFixed(1)}</sup> + |y/${b === 1 ? 1 : b.toFixed(1)}|<sup>${n.toFixed(1)}</sup> = 1`,
+        note: n < 1 ? `n = ${n.toFixed(1)} < 1 : la courbe se creuse en étoile à quatre branches.` :
+              n < 2 ? `n = ${n.toFixed(1)} : entre le losange (n = 1) et l'ellipse (n = 2).` :
+              `n = ${n.toFixed(1)} > 2 : la courbe se rapproche du rectangle arrondi.`
+      };
+    }
+  },
+
+  { label: 'Trochoïde (roue qui roule)',
+    watch: "La trajectoire d'un point accroché à une roue qui roule sur une route — ce que dessine une valve de vélo la nuit, ou un catadioptre dans les phares.",
+    math: "Selon la distance d du point au centre de la roue : d < 1 (à l'intérieur) donne une ondulation douce, d = 1 (sur la jante) la cycloïde et ses rebroussements, d > 1 (à l'extérieur, comme le rebord d'une roue de train) des boucles — ce point recule par rapport au sol à chaque tour !",
+    world: "La cycloïde est une star de l'histoire des maths : c'est la brachistochrone, le toboggan le plus rapide entre deux points (défi de Jean Bernoulli, 1696, résolu par Newton en une nuit), et Huygens en a fait des horloges à balancier parfaitement régulier.",
+    make() {
+      const d = pick([rf(0.4, 0.8), 1, rf(1.3, 2.2)]);
+      const arches = 3;
+      return {
+        fn: t => [t - d * Math.sin(t), 1 - d * Math.cos(t)],
+        tMax: TAU * arches,
+        formula: `x(t) = t − ${d === 1 ? '' : d.toFixed(1) + '·'}sin(t)<br>y(t) = 1 − ${d === 1 ? '' : d.toFixed(1) + '·'}cos(t)`,
+        note: d === 1 ? `d = 1 : le point est sur la jante — c'est la cycloïde, avec ses pointes au sol.` :
+              d < 1 ? `d = ${d.toFixed(1)} < 1 : le point est à l'intérieur de la roue, la courbe ondule sans toucher le sol.` :
+              `d = ${d.toFixed(1)} > 1 : le point dépasse la jante et fait des boucles — il recule par moments !`
+      };
+    }
+  },
+
+  { label: 'Papillon de Fay',
+    watch: "Une courbe polaire où trois termes se disputent le rayon : une respiration exponentielle, une oscillation rapide qui découpe les ailes, et une modulation très lente qui fait que chaque tour diffère du précédent.",
+    math: "Découverte par Temple Fay en 1989, cette formule mélange e^(cos θ), un cosinus et une puissance cinquième de sinus. Le terme sin⁵(θ/12) a une période de 24π : il faut 12 tours complets pour que le motif entier apparaisse. C'est un bel exemple de superposition de périodes différentes.",
+    world: "Le papillon montre qu'une formule d'une ligne peut engendrer une forme organique et vivante — c'est exactement la démarche de l'art génératif, et une porte d'entrée ludique vers les mathématiques expérimentales sur ordinateur.",
+    make() {
+      const A = ri(2, 4), B = ri(3, 6);
+      return {
+        fn: t => {
+          const r = Math.exp(Math.cos(t)) - A * Math.cos(B * t) + Math.pow(Math.sin(t / 12), 5);
+          return [r * Math.sin(t), r * Math.cos(t)];
+        },
+        tMax: TAU * 12,
+        formula: `r(θ) = e<sup>cos θ</sup> − ${A}·cos(${B}θ) + sin⁵(θ/12)`,
+        note: `Le terme en cos(${B}θ) découpe ${B} lobes par tour ; le terme en θ/12 fait évoluer le motif pendant 12 tours.`
+      };
+    }
+  }
+];
+
+// remplir le sélecteur
+const famSel = document.getElementById('fam');
+FAMILIES.forEach((f, i) => {
+  const o = document.createElement('option');
+  o.value = i; o.textContent = f.label;
+  famSel.appendChild(o);
+});
+
+const N = 6000;
+let anim = null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function generate() {
+  cancelAnimationFrame(anim);
+  const sel = +famSel.value;
+  const fam = sel >= 0 ? FAMILIES[sel] : pick(FAMILIES);
+  const curve = fam.make();
+  const color = pick(COLORS);
+
+  document.getElementById('family').textContent = fam.label;
+  document.getElementById('formula').innerHTML = curve.formula;
+  document.getElementById('note').textContent = curve.note;
+  document.getElementById('watch').textContent = fam.watch;
+  document.getElementById('mathidea').textContent = fam.math;
+  document.getElementById('world').textContent = fam.world;
+
+  const pts = [];
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (let i = 0; i <= N; i++) {
+    const [x, y] = curve.fn(i / N * curve.tMax);
+    pts.push([x, y]);
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const w = maxX - minX || 1, h = maxY - minY || 1;
+  const sc = Math.min((cv.width - 80) / w, (cv.height - 80) / h);
+  const ox = (cv.width - w * sc) / 2 - minX * sc;
+  const oy = (cv.height - h * sc) / 2 - minY * sc;
+  const P = pts.map(([x, y]) => [x * sc + ox, cv.height - (y * sc + oy)]);
+
+  let idx = 0;
+  const step = reduced ? N : Math.max(4, Math.round(N / 260));
+  function frame() {
+    idx = Math.min(idx + step, N);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.beginPath();
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i <= idx; i++) ctx.lineTo(P[i][0], P[i][1]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    if (idx < N) {
+      const [px, py] = P[idx];
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, TAU);
+      ctx.fillStyle = '#FFD68B';
+      ctx.fill();
+      anim = requestAnimationFrame(frame);
+    }
+  }
+  frame();
+}
+
+document.getElementById('go').addEventListener('click', generate);
+famSel.addEventListener('change', generate);
+generate();
+</script>
+
+</body>
+</html>
