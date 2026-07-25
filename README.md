@@ -14,7 +14,7 @@ Une application web autonome (un seul fichier `index.html`, aucune dépendance) 
 
 Pour chaque courbe :
 
-- la **formule exacte** avec les paramètres tirés au sort ;
+- la **formule exacte**, dont chaque paramètre est un **curseur interactif** : la courbe et la formule se mettent à jour en direct, et un bouton ▶ par paramètre anime sa « métamorphose » sur toute sa plage ;
 - une **note contextuelle** liée au tirage ;
 - quatre volets pédagogiques : *Ce que vous regardez*, *L'idée mathématique*, *Un peu d'histoire*, *Dans le monde réel* — avec des liens vers les pages Wikipédia des concepts et des scientifiques cités ;
 - l'option **« ⊞ Plan »** qui affiche le repère adapté (grille cartésienne graduée ou repère polaire).

@@ -220,6 +220,65 @@
     padding: 12px 18px;
     overflow-x: auto;
   }
+  .params {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .param-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+  .param-val {
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  .param-row { display: flex; align-items: center; gap: 10px; }
+  .param-row input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    min-height: 22px;
+  }
+  .meta {
+    flex: none;
+    width: 36px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--chip-border);
+    background: var(--card);
+    color: var(--heading);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .meta:hover { border-color: var(--accent); color: var(--accent); }
+  .meta:focus-visible { outline: 2px solid var(--heading); outline-offset: 2px; }
+  .choice-row { display: flex; gap: 6px; }
+  .choice-btn {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--chip-border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .choice-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) { .choice-btn[aria-pressed="true"] { color: #06283D; } }
+  :root[data-theme="light"] .choice-btn[aria-pressed="true"] { color: #FFFFFF; }
   .note {
     margin-top: 14px;
     font-size: 14.5px;
@@ -227,12 +286,31 @@
     color: var(--ink2);
   }
   .learn {
-    margin-top: 20px;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    border-top: 1px solid var(--border);
-    padding-top: 20px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px 20px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+  @media (max-width: 640px) {
+    .frame {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
   }
   .lbl {
     font-size: 12px;
@@ -270,6 +348,13 @@
     <button class="plan-toggle" id="plan" aria-pressed="false">⊞ Plan</button>
   </div>
 
+  <div class="panel">
+    <div class="family" id="family"></div>
+    <div class="formula" id="formula"></div>
+    <div class="params" id="params"></div>
+    <p class="note" id="note"></p>
+  </div>
+
   <button class="go" id="go">✦&nbsp; Nouvelle courbe</button>
 
   <div class="tiers" id="tiers" role="group" aria-label="Choisir un palier"></div>
@@ -277,9 +362,7 @@
   <div class="chips" id="chips" role="group" aria-label="Choisir une famille de courbes"></div>
 
   <div class="info">
-    <div class="family" id="family"></div>
-    <div class="formula" id="formula"></div>
-    <p class="note" id="note"></p>
+    <div class="eyebrow">Comprendre la courbe</div>
     <div class="learn">
       <div><div class="lbl">Ce que vous regardez</div><p id="watch"></p></div>
       <div><div class="lbl">L'idée mathématique</div><p id="mathidea"></p></div>
@@ -322,7 +405,7 @@ const COLORS = ['#FFFFFF', '#EAF2F9', '#A9D1EC', '#FFD98F', '#FF9E6B', '#7BD1FF'
   c.stroke();
 })();
 
-// Chaque famille : { label, watch, math, world, make() -> { fn, tMax, formula, note } }
+// Chaque famille : { label, palier, sys?, textes, params: [...], curve(p) -> { fn, tMax, formula, note, box? } }
 const FAMILIES = [
 
   { label: 'Droite affine', palier: 1,
@@ -330,15 +413,20 @@ const FAMILIES = [
     math: "y = ax + b : a est la pente (le taux d'accroissement, constant) et b l'ordonnée à l'origine — la hauteur où la droite coupe l'axe vertical. C'est le seul graphe dont la variation est identique partout : la dérivée d'une fonction affine est constante.",
     hist: "La géométrie analytique — l'idée de représenter une équation par une courbe dans un repère — naît en 1637 dans La Géométrie de <a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>René Descartes</a>, publiée en annexe du Discours de la méthode. Repérer un point par deux nombres nous semble évident ; il aura pourtant fallu attendre deux millénaires après <a href='https://fr.wikipedia.org/wiki/Euclide' target='_blank' rel='noopener'>Euclide</a> pour franchir ce pas.",
     world: "Tarif fixe plus prix au kilomètre d'un taxi, conversion Celsius-Fahrenheit, vitesse constante sur un graphique distance-temps : dès qu'une grandeur varie régulièrement, une droite la raconte.",
-    make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.3, 1.2);
-      const b = rf(-3, 3);
+    params: [
+      { k: 'a', label: "pente a", min: -3, max: 3, step: 0.1, rand: () => (Math.random() < 0.5 ? -1 : 1) * rf(0.3, 1.2) },
+      { k: 'b', label: "ordonnée à l'origine b", min: -5, max: 5, step: 0.1, rand: () => rf(-3, 3) }
+    ],
+    curve(p) {
+      const a = p.a, b = p.b;
       return {
         fn: t => { const x = t - 5; return [x, a * x + b]; },
         tMax: 10,
         box: { x: [-5, 5], y: [-7, 7] },
         formula: `y = ${a.toFixed(1)}·x ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}`,
-        note: `Pente a = ${a.toFixed(1)} : la droite ${a > 0 ? 'monte' : 'descend'} de ${Math.abs(a).toFixed(1)} à chaque pas vers la droite. Elle coupe l'axe vertical en b = ${b.toFixed(1)}.`
+        note: a === 0
+          ? `Pente nulle : la droite est horizontale, à la hauteur b = ${b.toFixed(1)}.`
+          : `Pente a = ${a.toFixed(1)} : la droite ${a > 0 ? 'monte' : 'descend'} de ${Math.abs(a).toFixed(1)} à chaque pas vers la droite. Elle coupe l'axe vertical en b = ${b.toFixed(1)}.`
       };
     }
   },
@@ -348,15 +436,20 @@ const FAMILIES = [
     math: "y = ax² + bx + c, le polynôme de degré 2. Le signe de a décide de l'orientation, et le sommet se trouve en x = −b/2a. Toutes les paraboles sont en fait la même courbe plus ou moins étirée — comme les cercles entre eux.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Apollonios_de_Perga' target='_blank' rel='noopener'>Apollonios de Perga</a> l'étudie au IIIᵉ siècle av. J.-C. comme section d'un cône, aux côtés de l'ellipse et de l'hyperbole. Deux mille ans plus tard, <a href='https://fr.wikipedia.org/wiki/Galilée_(savant)' target='_blank' rel='noopener'>Galilée</a> démontre que tout projectile suit une parabole — première rencontre entre une <a href='https://fr.wikipedia.org/wiki/Conique' target='_blank' rel='noopener'>conique</a> antique et le mouvement réel.",
     world: "La trajectoire d'un ballon, la forme d'un jet d'eau, les miroirs des télescopes et les antennes paraboliques qui concentrent les ondes en un point unique : le foyer.",
-    make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.12, 0.45);
-      const b = rf(-2, 2), c = rf(-2, 2);
+    params: [
+      { k: 'a', label: "ouverture a", min: -1, max: 1, step: 0.05, rand: () => (Math.random() < 0.5 ? -1 : 1) * rf(0.12, 0.45) },
+      { k: 'b', label: "coefficient b", min: -3, max: 3, step: 0.1, rand: () => rf(-2, 2) },
+      { k: 'c', label: "coefficient c", min: -3, max: 3, step: 0.1, rand: () => rf(-2, 2) }
+    ],
+    curve(p) {
+      const a = Math.abs(p.a) < 0.05 ? (p.a < 0 ? -0.05 : 0.05) : p.a;
+      const b = p.b, c = p.c;
       const vy = c - b * b / (4 * a);
       return {
         fn: t => { const x = t - 5; return [x, a * x * x + b * x + c]; },
         tMax: 10,
         box: { x: [-5, 5], y: a > 0 ? [vy - 1, vy + 11] : [vy - 11, vy + 1] },
-        formula: `y = ${a.toFixed(1)}·x² ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}·x ${c >= 0 ? '+' : '−'} ${Math.abs(c).toFixed(1)}`,
+        formula: `y = ${a.toFixed(2)}·x² ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}·x ${c >= 0 ? '+' : '−'} ${Math.abs(c).toFixed(1)}`,
         note: `Sommet en x = −b/2a = ${(-b / (2 * a)).toFixed(1)} ; ouverte vers le ${a > 0 ? 'haut' : 'bas'} car a ${a > 0 ? '>' : '<'} 0.`
       };
     }
@@ -367,15 +460,24 @@ const FAMILIES = [
     math: "y = ax³ + bx, un polynôme de degré 3. Quand a et b sont de signes opposés, la courbe possède un maximum et un minimum locaux, séparés par un point d'inflexion où la courbure change de sens.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Isaac_Newton' target='_blank' rel='noopener'>Isaac Newton</a> consacra un traité entier aux cubiques (1704), y recensant 72 espèces — un travail de naturaliste appliqué aux courbes. Leurs descendantes directes, les <a href='https://fr.wikipedia.org/wiki/Spline' target='_blank' rel='noopener'>splines</a>, sont nées dans les années 1960 chez Citroën et Renault pour dessiner les carrosseries par ordinateur.",
     world: "Les cubiques servent partout en ingénierie pour raccorder en douceur deux trajectoires — routes, rails, courbes d'animation — car elles permettent d'ajuster à la fois la position et la pente aux deux extrémités.",
-    make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.08, 0.25);
-      const k = rf(3, 9), b = -a * k;
+    params: [
+      { k: 'a', label: "coefficient a (x³)", min: -0.5, max: 0.5, step: 0.01, rand: () => (Math.random() < 0.5 ? -1 : 1) * rf(0.08, 0.25) },
+      { k: 'b', label: "coefficient b (x)", min: -4, max: 4, step: 0.1 }
+    ],
+    tune(v) { v.b = -(v.a >= 0 ? 1 : -1) * Math.abs(v.a) * rf(3, 9); },
+    curve(p) {
+      const a = Math.abs(p.a) < 0.02 ? (p.a < 0 ? -0.02 : 0.02) : p.a;
+      const b = p.b;
+      const hasExt = a * b < 0;
+      const xe = hasExt ? Math.sqrt(-b / (3 * a)) : 0;
       return {
         fn: t => { const x = t - 4; return [x, a * x * x * x + b * x]; },
         tMax: 8,
         box: { x: [-4, 4], y: [-8, 8] },
         formula: `y = ${a.toFixed(2)}·x³ ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}·x`,
-        note: `Extremums locaux en x = ±${Math.sqrt(k / 3).toFixed(1)}, point d'inflexion au centre de symétrie (0, 0).`
+        note: hasExt
+          ? `Extremums locaux en x = ±${xe.toFixed(1)}, point d'inflexion au centre de symétrie (0, 0).`
+          : `a et b de même signe : pas d'extremum local — la courbe est monotone, avec une inflexion en (0, 0).`
       };
     }
   },
@@ -385,8 +487,11 @@ const FAMILIES = [
     math: "y = k/x traduit la proportionnalité inverse : quand x double, y est divisé par deux. Le produit x·y reste constant, égal à k — chaque point de la courbe forme avec les axes un rectangle de même aire.",
     hist: "Troisième des <a href='https://fr.wikipedia.org/wiki/Conique' target='_blank' rel='noopener'>coniques</a> d'<a href='https://fr.wikipedia.org/wiki/Apollonios_de_Perga' target='_blank' rel='noopener'>Apollonios</a>, l'hyperbole doit son nom (« excès ») à la façon dont elle coupe le cône. Au XVIIᵉ siècle, <a href='https://fr.wikipedia.org/wiki/Robert_Boyle' target='_blank' rel='noopener'>Robert Boyle</a> et Edme Mariotte la retrouvent dans leurs mesures sur les gaz : la <a href='https://fr.wikipedia.org/wiki/Loi_de_Boyle-Mariotte' target='_blank' rel='noopener'>loi de Boyle-Mariotte</a> est une hyperbole expérimentale.",
     world: "Loi de Boyle-Mariotte (pression × volume constant), temps de trajet en fonction de la vitesse, focales en photographie : la proportionnalité inverse est partout où « plus de l'un » signifie « d'autant moins de l'autre ».",
-    make() {
-      const k = (Math.random() < 0.5 ? -1 : 1) * rf(1, 5);
+    params: [
+      { k: 'kk', label: "constante k", min: -5, max: 5, step: 0.1, rand: () => (Math.random() < 0.5 ? -1 : 1) * rf(1, 5) }
+    ],
+    curve(p) {
+      const k = Math.abs(p.kk) < 0.3 ? (p.kk < 0 ? -0.3 : 0.3) : p.kk;
       return {
         fn: t => { const x = -8 + 16 * t; return [x, k / x]; },
         tMax: 1,
@@ -402,13 +507,16 @@ const FAMILIES = [
     math: "y = e^(kx). Sa propriété fondamentale : sa vitesse de variation est proportionnelle à sa propre valeur — c'est la seule fonction (à un facteur près) égale à sa dérivée. Elle double (ou diminue de moitié) tous les ln(2)/k.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacob Bernoulli</a> la rencontre en 1683 en étudiant les intérêts composés, et découvre au passage le nombre <a href='https://fr.wikipedia.org/wiki/E_(nombre)' target='_blank' rel='noopener'>e</a> ≈ 2,718. C'est <a href='https://fr.wikipedia.org/wiki/Leonhard_Euler' target='_blank' rel='noopener'>Leonhard Euler</a> qui, vers 1730, lui donne son nom, sa notation et sa théorie — jusqu'à la célèbre identité e<sup>iπ</sup> + 1 = 0.",
     world: "Intérêts composés, croissance d'une population de bactéries, décroissance du carbone 14, charge d'un condensateur : dès que « la variation dépend du stock », l'exponentielle apparaît.",
-    make() {
-      const k = (Math.random() < 0.5 ? -1 : 1) * rf(0.4, 1);
+    params: [
+      { k: 'kk', label: "taux k", min: -1.2, max: 1.2, step: 0.05, rand: () => (Math.random() < 0.5 ? -1 : 1) * rf(0.4, 1) }
+    ],
+    curve(p) {
+      const k = Math.abs(p.kk) < 0.1 ? (p.kk < 0 ? -0.1 : 0.1) : p.kk;
       return {
         fn: t => { const x = t - 4; return [x, Math.exp(k * x)]; },
         tMax: 7,
         box: { x: [-4, 3], y: [-0.4, Math.min(9, Math.exp(k > 0 ? k * 3 : -k * 4) * 1.1)] },
-        formula: `y = e<sup>${k.toFixed(1)}·x</sup>`,
+        formula: `y = e<sup>${k.toFixed(2)}·x</sup>`,
         note: `${k > 0 ? 'Croissante' : 'Décroissante'} : la valeur ${k > 0 ? 'double' : 'est divisée par 2'} chaque fois que x avance de ln(2)/|k| ≈ ${Math.abs(Math.LN2 / k).toFixed(1)}.`
       };
     }
@@ -419,8 +527,13 @@ const FAMILIES = [
     math: "y = A·sin(ωx + φ). Le sinus vient du cercle : c'est la hauteur d'un point qui tourne à vitesse constante. Sa période vaut 2π/ω, et le théorème de Fourier affirme que toute onde périodique est une somme de sinusoïdes.",
     hist: "Les premières tables de sinus viennent de l'astronomie indienne (<a href='https://fr.wikipedia.org/wiki/Aryabhata' target='_blank' rel='noopener'>Aryabhata</a>, Vᵉ siècle) ; le mot « sinus » naît d'une erreur de traduction entre l'arabe et le latin. En 1822, <a href='https://fr.wikipedia.org/wiki/Joseph_Fourier' target='_blank' rel='noopener'>Joseph Fourier</a> en fait la brique universelle de la physique : toute onde se décompose en sinusoïdes.",
     world: "Le courant de la prise électrique (50 Hz), le son d'un diapason, la houle, la lumière : la physique des ondes s'écrit en sinus. Même les saisons suivent une sinusoïde de période un an.",
-    make() {
-      const A = rf(0.5, 2), w = ri(1, 4), phi = ri(0, 6) * 30;
+    params: [
+      { k: 'A', label: "amplitude A", min: 0.2, max: 2.5, step: 0.1, rand: () => rf(0.5, 2) },
+      { k: 'w', label: "fréquence ω", min: 1, max: 6, step: 1, rand: () => ri(1, 4) },
+      { k: 'phi', label: "phase φ (°)", min: 0, max: 330, step: 30 }
+    ],
+    curve(p) {
+      const A = p.A, w = p.w, phi = p.phi;
       const phiRad = phi * Math.PI / 180;
       return {
         fn: t => { const x = t - TAU; return [x, A * Math.sin(w * x + phiRad)]; },
@@ -436,13 +549,18 @@ const FAMILIES = [
     math: "x = a·cos(t), y = b·sin(t) : un point qui tourne, dont on étire les deux coordonnées différemment. L'ellipse possède deux foyers : la somme des distances d'un point de la courbe à ces foyers est constante — d'où le tracé « du jardinier » avec une ficelle et deux piquets.",
     hist: "Pour les Grecs, le cercle était la figure parfaite — les astres ne pouvaient que le suivre. En 1609, <a href='https://fr.wikipedia.org/wiki/Johannes_Kepler' target='_blank' rel='noopener'>Johannes Kepler</a>, après des années de calculs sur l'orbite de Mars, ose briser le dogme : les orbites sont des ellipses. Ses <a href='https://fr.wikipedia.org/wiki/Lois_de_Kepler' target='_blank' rel='noopener'>trois lois</a> fondent la mécanique céleste de Newton.",
     world: "Kepler l'a découvert en 1609 : les planètes décrivent des ellipses dont le Soleil occupe un foyer. Et dans les galeries elliptiques, un murmure lancé d'un foyer s'entend distinctement à l'autre.",
-    make() {
-      const a = ri(1, 4), b = ri(1, 4);
+    params: [
+      { k: 'a', label: "rayon horizontal a", min: 0.5, max: 4, step: 0.5, rand: () => ri(1, 4) },
+      { k: 'b', label: "rayon vertical b", min: 0.5, max: 4, step: 0.5, rand: () => ri(1, 4) }
+    ],
+    curve(p) {
+      const a = p.a, b = p.b;
+      const rond = Math.abs(a - b) < 0.001;
       return {
         fn: t => [a * Math.cos(t), b * Math.sin(t)],
         tMax: TAU,
         formula: `x(t) = ${a}·cos(t)<br>y(t) = ${b}·sin(t)`,
-        note: a === b ? `a = b = ${a} : c'est un cercle de rayon ${a}.` :
+        note: rond ? `a = b = ${a} : c'est un cercle de rayon ${a}.` :
               `a = ${a}, b = ${b} : une ellipse ${a > b ? 'allongée' : 'dressée'}, d'excentricité ${(Math.sqrt(Math.abs(a * a - b * b)) / Math.max(a, b)).toFixed(2)}.`
       };
     }
@@ -453,8 +571,12 @@ const FAMILIES = [
     math: "r = a·θ : le rayon croît proportionnellement à l'angle. À chaque tour complet, il augmente exactement de 2πa — comparez avec la spirale logarithmique, qui est multipliée à chaque tour. Archimède l'étudia vers 225 av. J.-C.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Archimède' target='_blank' rel='noopener'>Archimède</a> lui consacre un traité entier, Des spirales, vers 225 av. J.-C., et s'en sert pour attaquer deux monstres de la géométrie grecque : la <a href='https://fr.wikipedia.org/wiki/Trisection_de_l%27angle' target='_blank' rel='noopener'>trisection de l'angle</a> et la <a href='https://fr.wikipedia.org/wiki/Quadrature_du_cercle' target='_blank' rel='noopener'>quadrature du cercle</a> — insolubles à la règle et au compas, mais pas à la spirale !",
     world: "Le sillon d'un disque vinyle, le ressort spiral des montres mécaniques, un tuyau d'arrosage enroulé, et les compresseurs « scroll » des climatiseurs, qui compriment le gaz entre deux spirales d'Archimède imbriquées.",
-    make() {
-      const a = rf(0.3, 1), turns = ri(4, 7);
+    params: [
+      { k: 'a', label: "écartement a", min: 0.2, max: 1.5, step: 0.1, rand: () => rf(0.3, 1) },
+      { k: 'turns', label: "nombre de tours", min: 2, max: 8, step: 1, rand: () => ri(4, 7) }
+    ],
+    curve(p) {
+      const a = p.a, turns = p.turns;
       return {
         fn: t => [a * t * Math.cos(t), a * t * Math.sin(t)],
         tMax: TAU * turns,
@@ -469,8 +591,11 @@ const FAMILIES = [
     math: "r² = a²·θ, soit r = ±a√θ : chaque angle donne deux rayons opposés, d'où les deux branches en parfaite symétrie centrale. Les spires se resserrent parce que la racine carrée croît de moins en moins vite.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Pierre_de_Fermat' target='_blank' rel='noopener'>Pierre de Fermat</a> la décrit en 1636 dans sa correspondance avec le père Mersenne. En 1979, le physicien Helmut Vogel montre qu'elle modélise exactement la disposition des graines du tournesol, pourvu qu'on tourne de l'<a href='https://fr.wikipedia.org/wiki/Nombre_d%27or' target='_blank' rel='noopener'>angle d'or</a> de 137,5° entre chaque graine.",
     world: "C'est la spirale des graines de tournesol : le modèle de Vogel place la graine numéro n à r = √n, avec l'angle d'or de 137,5° — le pavage le plus régulier qui soit. Les botanistes appellent cela la <a href='https://fr.wikipedia.org/wiki/Phyllotaxie' target='_blank' rel='noopener'>phyllotaxie</a>.",
-    make() {
-      const turns = ri(4, 8), thm = TAU * turns;
+    params: [
+      { k: 'turns', label: "nombre de tours", min: 2, max: 9, step: 1, rand: () => ri(4, 8) }
+    ],
+    curve(p) {
+      const thm = TAU * p.turns;
       return {
         fn: t => {
           if (t > 0.98 && t < 1.02) return null;
@@ -481,7 +606,7 @@ const FAMILIES = [
         },
         tMax: 2,
         formula: `r² = θ  (deux branches : r = ±√θ)`,
-        note: `Deux branches symétriques par rapport au centre, ${turns} tours chacune.`
+        note: `Deux branches symétriques par rapport au centre, ${p.turns} tours chacune.`
       };
     }
   },
@@ -491,10 +616,14 @@ const FAMILIES = [
     math: "La lemniscate de Bernoulli, (x² + y²)² = a²·(x² − y²), est l'ensemble des points dont le produit des distances à deux foyers est constant — un cas particulier des <a href='https://fr.wikipedia.org/wiki/Ovale_de_Cassini' target='_blank' rel='noopener'>ovales de Cassini</a>. Jacques Bernoulli la baptisa lemniscus, « ruban », en 1694, et l'étude de sa longueur d'arc a donné naissance aux fonctions elliptiques. La lemniscate de Gerono, x⁴ = a²·(x² − y²), lui ressemble mais est une tout autre courbe.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacques Bernoulli</a> baptise sa lemniscate en 1694 ; le comte Fagnano découvre en 1718 comment doubler ses arcs, et un <a href='https://fr.wikipedia.org/wiki/Carl_Friedrich_Gauss' target='_blank' rel='noopener'>Gauss</a> de dix-neuf ans en tire en 1796 la constante lemniscatique — le chemin qui mène aux <a href='https://fr.wikipedia.org/wiki/Fonction_elliptique' target='_blank' rel='noopener'>fonctions elliptiques</a>. La variante aplatie porte le nom du Français Camille-Christophe Gerono.",
     world: "Le symbole ∞ choisi par Wallis en 1655, les circuits en huit des trains miniatures — et l'analemme, cette figure que dessine le Soleil photographié chaque jour à la même heure pendant un an, ressemble à une lemniscate de Gerono déséquilibrée.",
-    make() {
-      const type = pick(['bernoulli', 'gerono']);
-      const a = ri(1, 3);
-      const rot = ri(0, 11) * 15, rr = rot * Math.PI / 180;
+    params: [
+      { k: 'type', label: "variante", choice: ['bernoulli', 'gerono'], names: ['Bernoulli', 'Gerono'] },
+      { k: 'a', label: "échelle a", min: 1, max: 3, step: 1, rand: () => ri(1, 3) },
+      { k: 'rot', label: "rotation (°)", min: 0, max: 165, step: 15 }
+    ],
+    curve(p) {
+      const type = p.type, a = p.a, rot = p.rot;
+      const rr = rot * Math.PI / 180;
       const cr = Math.cos(rr), sr = Math.sin(rr);
       return {
         fn: t => {
@@ -522,9 +651,14 @@ const FAMILIES = [
     math: "On place les points de la rosace r = sin(nθ) aux angles θ = 0°, d°, 2d°, … et on les relie dans l'ordre. Si d est premier avec 360, on visite 360 points distincts avant de boucler : c'est l'arithmétique modulaire qui décide du motif.",
     hist: "Peter M. Maurer décrit ces roses en 1987 dans un article au titre en clin d'œil : « A Rose is a Rose… ». Elles sont depuis un classique de l'<a href='https://fr.wikipedia.org/wiki/Art_génératif' target='_blank' rel='noopener'>art génératif</a> et un joli prétexte pour découvrir l'<a href='https://fr.wikipedia.org/wiki/Arithmétique_modulaire' target='_blank' rel='noopener'>arithmétique modulaire</a>.",
     world: "Décrites par Peter Maurer en 1987, ces roses sont une porte d'entrée vers l'art algorithmique : deux entiers suffisent à engendrer une infinité de dentelles, cousines des motifs de fils tendus (string art).",
-    make() {
-      const n = ri(2, 7);
-      const d = pick([29, 31, 37, 47, 49, 59, 61, 71, 73, 79, 97, 113]);
+    params: [
+      { k: 'n', label: "pétales n", min: 2, max: 7, step: 1, rand: () => ri(2, 7) },
+      { k: 'd', label: "angle de saut d (°)", min: 1, max: 179, step: 1, rand: () => pick([29, 31, 37, 47, 49, 59, 61, 71, 73, 79, 97, 113]) }
+    ],
+    curve(p) {
+      const n = p.n, d = p.d;
+      const g0 = gcd(d, 360);
+      const visited = 360 / g0;
       const pt = k => {
         const th = k * d * Math.PI / 180, r = Math.sin(n * th);
         return [r * Math.cos(th), r * Math.sin(th)];
@@ -532,12 +666,14 @@ const FAMILIES = [
       return {
         fn: t => {
           const i = Math.floor(t), f = t - i;
-          const p = pt(i), q = pt(i + 1);
-          return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+          const p1 = pt(i), p2 = pt(i + 1);
+          return [p1[0] + (p2[0] - p1[0]) * f, p1[1] + (p2[1] - p1[1]) * f];
         },
         tMax: 360,
         formula: `r = sin(${n}·θ), sommets en θ = k·${d}°, reliés en segments`,
-        note: `360 sauts de ${d}° sur la rosace à ${n % 2 ? n : 2 * n} pétales ; ${d} étant premier avec 360, tous les points sont visités une fois.`
+        note: g0 === 1
+          ? `360 sauts de ${d}° sur la rosace à ${n % 2 ? n : 2 * n} pétales ; ${d} étant premier avec 360, tous les points sont visités une fois.`
+          : `pgcd(${d}, 360) = ${g0} : seuls ${visited} points distincts sont visités — le motif boucle plus tôt et se simplifie.`
       };
     }
   },
@@ -547,8 +683,11 @@ const FAMILIES = [
     math: "x³ + y³ = 3a·xy : une équation cubique symétrique en x et y. Descartes la proposa en 1638 comme défi à Fermat, qui sut y tracer des tangentes — un préambule au calcul différentiel. L'asymptote oblique a pour équation x + y + a = 0.",
     hist: "En 1638, <a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>Descartes</a> met <a href='https://fr.wikipedia.org/wiki/Pierre_de_Fermat' target='_blank' rel='noopener'>Fermat</a> au défi de tracer la tangente à cette courbe ; Fermat y parvient avec élégance — un épisode du duel savant qui préparait le <a href='https://fr.wikipedia.org/wiki/Calcul_infinitésimal' target='_blank' rel='noopener'>calcul infinitésimal</a> de Newton et Leibniz.",
     world: "Le folium est un classique de la géométrie : il montre qu'une équation implicite toute simple peut cacher une boucle, un point double et une asymptote — et que « tracer une courbe » est déjà un vrai problème mathématique.",
-    make() {
-      const a = ri(1, 3);
+    params: [
+      { k: 'a', label: "échelle a", min: 1, max: 3, step: 1, rand: () => ri(1, 3) }
+    ],
+    curve(p) {
+      const a = p.a;
       return {
         fn: t => {
           let u;
@@ -572,15 +711,21 @@ const FAMILIES = [
     math: "C'est une courbe paramétrée : x et y sont deux fonctions d'un « temps » t. Quand le rapport des fréquences a/b est une fraction simple, les deux oscillations se resynchronisent périodiquement et la courbe se referme. Avec un rapport irrationnel, elle ne se refermerait jamais et finirait par remplir tout le carré.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Nathaniel_Bowditch' target='_blank' rel='noopener'>Nathaniel Bowditch</a> les entrevoit en 1815 avec un pendule composé, mais c'est <a href='https://fr.wikipedia.org/wiki/Jules_Lissajous' target='_blank' rel='noopener'>Jules Lissajous</a> qui les rend célèbres en 1857, en croisant les vibrations de deux diapasons munis de miroirs — l'un des premiers « écrans » de l'histoire de la physique.",
     world: "C'est la figure qu'affiche un <a href='https://fr.wikipedia.org/wiki/Oscilloscope' target='_blank' rel='noopener'>oscilloscope</a> quand on lui envoie deux signaux électriques : les ingénieurs lisent d'un coup d'œil le rapport de fréquences et le déphasage. Jules Lissajous les produisait dès 1857 avec des miroirs fixés sur des diapasons.",
-    make() {
-      let a = ri(1, 9), b = ri(1, 9);
-      while (gcd(a, b) > 1 || a === b) { a = ri(1, 9); b = ri(1, 9); }
-      const phi = ri(0, 12) * 15, phiRad = phi * Math.PI / 180;
+    params: [
+      { k: 'a', label: "fréquence a (x)", min: 1, max: 9, step: 1, rand: () => ri(1, 9) },
+      { k: 'b', label: "fréquence b (y)", min: 1, max: 9, step: 1, rand: () => ri(1, 9) },
+      { k: 'phi', label: "déphasage φ (°)", min: 0, max: 180, step: 15 }
+    ],
+    curve(p) {
+      const a = p.a, b = p.b, phi = p.phi;
+      const phiRad = phi * Math.PI / 180;
       return {
         fn: t => [Math.sin(a * t + phiRad), Math.sin(b * t)],
         tMax: TAU,
-        formula: `x(t) = sin(${a}t + ${phi}${deg})<br>y(t) = sin(${b}t)`,
-        note: `Fréquences ${a} et ${b} : pendant que x fait ${a} aller-retours, y en fait ${b}, puis tout recommence.`
+        formula: `x(t) = sin(${a}t + ${phi}°)<br>y(t) = sin(${b}t)`,
+        note: a === b
+          ? `a = b = ${a} : oscillations synchrones — la courbe dégénère en ellipse (ou en segment, selon la phase).`
+          : `Fréquences ${a} et ${b} : pendant que x fait ${a} aller-retours, y en fait ${b}, puis tout recommence.`
       };
     }
   },
@@ -591,16 +736,21 @@ const FAMILIES = [
     math: "C'est une courbe en coordonnées polaires : au lieu de repérer un point par (x, y), on le repère par sa distance au centre r et son angle θ. Petit théorème surprenant : si k est un entier impair la rosace a k pétales, s'il est pair elle en a 2k ; et si k est une fraction p/q, il faut q tours complets pour qu'elle se referme.",
     hist: "Le moine et mathématicien <a href='https://fr.wikipedia.org/wiki/Luigi_Guido_Grandi' target='_blank' rel='noopener'>Guido Grandi</a> les baptise rhodonea — de rhodon, la rose — en 1728, et en offre un bouquet mathématique dans ses lettres à Leibniz. Elles restent le plus joli exercice d'initiation aux <a href='https://fr.wikipedia.org/wiki/Coordonnées_polaires' target='_blank' rel='noopener'>coordonnées polaires</a>.",
     world: "On retrouve ces formes dans les diagrammes de rayonnement des antennes, la disposition des pétales de certaines fleurs, et les rosaces des cathédrales gothiques qui leur ont donné leur nom.",
-    make() {
-      let n = ri(2, 9), d = ri(1, 7);
-      while (gcd(n, d) > 1) { n = ri(2, 9); d = ri(1, 7); }
+    params: [
+      { k: 'n', label: "numérateur n", min: 1, max: 9, step: 1, rand: () => ri(2, 9) },
+      { k: 'd', label: "dénominateur d", min: 1, max: 9, step: 1, rand: () => ri(1, 7) }
+    ],
+    curve(p) {
+      const g0 = gcd(p.n, p.d);
+      const n = p.n / g0, d = p.d / g0;
       const k = d === 1 ? `${n}` : `${n}/${d}`;
+      const petales = n % 2 ? n : 2 * n;
       return {
         fn: t => { const r = Math.cos(n / d * t); return [r * Math.cos(t), r * Math.sin(t)]; },
         tMax: TAU * d,
         formula: `r(θ) = cos(${k}·θ)`,
         note: d === 1
-          ? `Avec k = ${n} (${n % 2 ? 'impair' : 'pair'}), la rosace a ${n % 2 ? n : 2 * n} pétales.`
+          ? `Avec k = ${n} (${n % 2 ? 'impair' : 'pair'}), la rosace a ${petales} pétale${petales > 1 ? 's' : ''}.`
           : `Avec k = ${k}, la courbe doit faire ${d} tours complets avant de se refermer.`
       };
     }
@@ -611,12 +761,17 @@ const FAMILIES = [
     math: "La position du stylo est la somme de deux rotations : celle du centre du petit cercle, et celle du stylo autour de ce centre. Le nombre de tours nécessaires pour que le dessin se referme dépend du PGCD des deux rayons : c'est de l'arithmétique déguisée en dessin.",
     hist: "La théorie des roulettes remonte à <a href='https://fr.wikipedia.org/wiki/Albrecht_Dürer' target='_blank' rel='noopener'>Albrecht Dürer</a> (1525) et aux horlogers du XVIIᵉ siècle. Les tours à <a href='https://fr.wikipedia.org/wiki/Guillochis' target='_blank' rel='noopener'>guillocher</a> gravent ces entrelacs sur montres et billets dès le XVIIIᵉ, avant que l'ingénieur Denys Fisher n'en fasse un jouet planétaire : le <a href='https://fr.wikipedia.org/wiki/Spirographe' target='_blank' rel='noopener'>Spirographe</a>, lancé en 1965.",
     world: "Au-delà du jouet, ces courbes décrivent le mouvement des trains d'engrenages, et servent à graver les <a href='https://fr.wikipedia.org/wiki/Guillochis' target='_blank' rel='noopener'>guillochis</a> — ces fins entrelacs qui protègent billets de banque et passeports de la contrefaçon.",
-    make() {
-      const R = ri(4, 12);
-      let r = ri(1, R - 1);
-      while (gcd(R, r) > 1) r = ri(1, R - 1);
-      const d = rf(0.4, 1.6) * r;
-      const laps = r, q = (R - r) / r;
+    params: [
+      { k: 'R', label: "grand rayon R", min: 3, max: 12, step: 1, rand: () => ri(4, 12) },
+      { k: 'r', label: "petit rayon r", min: 1, max: 11, step: 1, rand: () => ri(1, 11) },
+      { k: 'rho', label: "position du stylo (× r)", min: 0.2, max: 2, step: 0.1, rand: () => rf(0.4, 1.6) }
+    ],
+    curve(p) {
+      const R = p.R;
+      const r = Math.max(1, Math.min(p.r, R - 1));
+      const d = p.rho * r;
+      const g0 = gcd(R, r);
+      const laps = r / g0, q = (R - r) / r;
       return {
         fn: t => [(R - r) * Math.cos(t) + d * Math.cos(q * t),
                   (R - r) * Math.sin(t) - d * Math.sin(q * t)],
@@ -633,19 +788,23 @@ const FAMILIES = [
     math: "Toujours deux rotations additionnées — seul un signe change dans les formules par rapport à l'hypotrochoïde. Vue depuis la Terre, la trajectoire apparente d'une autre planète est une épitrochoïde : c'est ce qui rendait le mouvement des planètes si mystérieux avant Copernic.",
     hist: "Pour « sauver les apparences » du mouvement des planètes, <a href='https://fr.wikipedia.org/wiki/Claude_Ptolémée' target='_blank' rel='noopener'>Ptolémée</a> empile les <a href='https://fr.wikipedia.org/wiki/Épicycle' target='_blank' rel='noopener'>épicycles</a> — des cercles sur des cercles — pendant quatorze siècles, jusqu'à ce que <a href='https://fr.wikipedia.org/wiki/Nicolas_Copernic' target='_blank' rel='noopener'>Copernic</a> puis Kepler simplifient le ciel. La courbe prend sa revanche industrielle en 1957 dans le <a href='https://fr.wikipedia.org/wiki/Moteur_Wankel' target='_blank' rel='noopener'>moteur Wankel</a>.",
     world: "Le carter du moteur rotatif Wankel (celui des Mazda RX) a exactement cette forme, et les « rétrogradations » des planètes dans le ciel nocturne en sont le grand exemple astronomique.",
-    make() {
-      const R = ri(3, 9);
-      let r = ri(1, 6);
-      while (gcd(R, r) > 1) r = ri(1, 6);
-      const d = rf(0.4, 1.4) * r;
-      const laps = r, q = (R + r) / r;
+    params: [
+      { k: 'R', label: "grand rayon R", min: 2, max: 9, step: 1, rand: () => ri(3, 9) },
+      { k: 'r', label: "petit rayon r", min: 1, max: 6, step: 1, rand: () => ri(1, 6) },
+      { k: 'rho', label: "position du stylo (× r)", min: 0.2, max: 1.6, step: 0.1, rand: () => rf(0.4, 1.4) }
+    ],
+    curve(p) {
+      const R = p.R, r = p.r;
+      const d = p.rho * r;
+      const g0 = gcd(R, r);
+      const laps = r / g0, boucles = R / g0, q = (R + r) / r;
       return {
         fn: t => [(R + r) * Math.cos(t) - d * Math.cos(q * t),
                   (R + r) * Math.sin(t) - d * Math.sin(q * t)],
         tMax: TAU * laps,
         formula: `x(t) = ${R + r}·cos(t) − ${d.toFixed(1)}·cos(${q.toFixed(2)}t)<br>` +
                  `y(t) = ${R + r}·sin(t) − ${d.toFixed(1)}·sin(${q.toFixed(2)}t)`,
-        note: `Un cercle de rayon ${r} roule autour d'un cercle de rayon ${R} : ${R} boucle${R > 1 ? 's' : ''} se forment en ${laps} tour${laps > 1 ? 's' : ''}.`
+        note: `Un cercle de rayon ${r} roule autour d'un cercle de rayon ${R} : ${boucles} boucle${boucles > 1 ? 's' : ''} en ${laps} tour${laps > 1 ? 's' : ''}.`
       };
     }
   },
@@ -655,12 +814,14 @@ const FAMILIES = [
     math: "Si le grand rayon vaut k fois le petit, la courbe a k pointes : 3 donne la deltoïde, 4 l'astroïde. L'astroïde cache une équation d'une élégance rare : x^(2/3) + y^(2/3) = 1 — une cousine du cercle où les carrés sont remplacés par des puissances 2/3.",
     hist: "L'astronome danois <a href='https://fr.wikipedia.org/wiki/Ole_Christensen_Rømer' target='_blank' rel='noopener'>Ole Rømer</a> — celui-là même qui mesura la vitesse de la lumière — étudie ces courbes en 1674 pour dessiner des dents d'engrenages qui roulent sans frotter. <a href='https://fr.wikipedia.org/wiki/Leonhard_Euler' target='_blank' rel='noopener'>Euler</a> reprend l'<a href='https://fr.wikipedia.org/wiki/Astroïde' target='_blank' rel='noopener'>astroïde</a> et la deltoïde au siècle suivant.",
     world: "L'astroïde apparaît comme l'enveloppe d'une échelle qui glisse le long d'un mur : toutes les positions successives de l'échelle dessinent cette courbe en creux.",
-    make() {
-      const k = ri(3, 8), R = k, r = 1;
-      const q = R - r;
+    params: [
+      { k: 'kk', label: "nombre de pointes k", min: 3, max: 9, step: 1, rand: () => ri(3, 8) }
+    ],
+    curve(p) {
+      const k = p.kk, q = k - 1;
       return {
-        fn: t => [q * Math.cos(t) + r * Math.cos(q * t),
-                  q * Math.sin(t) - r * Math.sin(q * t)],
+        fn: t => [q * Math.cos(t) + Math.cos(q * t),
+                  q * Math.sin(t) - Math.sin(q * t)],
         tMax: TAU,
         formula: `x(t) = ${q}·cos(t) + cos(${q}t)<br>y(t) = ${q}·sin(t) − sin(${q}t)`,
         note: k === 3 ? `k = 3 : c'est la deltoïde, aux trois pointes.` :
@@ -675,20 +836,27 @@ const FAMILIES = [
     math: "Chaque pendule oscille comme un sinus, multiplié par une décroissance exponentielle e^(−dt) qui traduit le frottement. Et le détail qui change tout : une fréquence très légèrement décalée (3,02 au lieu de 3) fait tourner la figure sur elle-même à chaque passage. Sans ce décalage, le stylo repasserait toujours au même endroit.",
     hist: "Le physicien écossais Hugh Blackburn suspend en 1844 un pendule à deux axes ; l'appareil devient l'attraction des salons victoriens, où l'on encadre ses tracés comme des œuvres d'art. C'est l'ancêtre mécanique de l'<a href='https://fr.wikipedia.org/wiki/Art_génératif' target='_blank' rel='noopener'>art génératif</a>.",
     world: "Ces machines ont fasciné les salons victoriens du XIXᵉ siècle. Aujourd'hui, le même modèle mathématique — oscillation amortie — décrit une corde de guitare qui s'éteint, une suspension de voiture ou un pont qui vibre.",
-    make() {
-      const f1 = ri(1, 6), f2 = ri(1, 6);
-      const eps = rf(0.005, 0.03);
-      const phi = ri(0, 12) * 15, phiRad = phi * Math.PI / 180;
-      const dmp = rf(0.002, 0.006);
+    params: [
+      { k: 'f1', label: "fréquence f₁ (x)", min: 1, max: 6, step: 1, rand: () => ri(1, 6) },
+      { k: 'f2', label: "fréquence f₂ (y)", min: 1, max: 6, step: 1, rand: () => ri(1, 6) },
+      { k: 'eps', label: "désaccord ε", min: 0, max: 0.05, step: 0.002, rand: () => rf(0.005, 0.03) },
+      { k: 'phi', label: "phase φ (°)", min: 0, max: 330, step: 30 },
+      { k: 'dmp', label: "amortissement", min: 0.001, max: 0.008, step: 0.0005, rand: () => rf(0.002, 0.006) }
+    ],
+    curve(p) {
+      const f1 = p.f1, f2 = p.f2, eps = p.eps, dmp = p.dmp;
+      const phiRad = p.phi * Math.PI / 180;
       return {
         fn: t => {
           const e = Math.exp(-dmp * t);
           return [Math.sin((f1 + eps) * t + phiRad) * e, Math.sin(f2 * t) * e];
         },
         tMax: 250,
-        formula: `x(t) = sin(${(f1 + eps).toFixed(2)}t + ${phi}${deg})·e<sup>−${dmp.toFixed(3)}t</sup><br>` +
+        formula: `x(t) = sin(${(f1 + eps).toFixed(2)}t + ${p.phi}°)·e<sup>−${dmp.toFixed(3)}t</sup><br>` +
                  `y(t) = sin(${f2}t)·e<sup>−${dmp.toFixed(3)}t</sup>`,
-        note: `Rapport de fréquences proche de ${f1}/${f2}, avec un décalage de ${eps.toFixed(3)} qui fait lentement pivoter la figure.`
+        note: eps === 0
+          ? `Désaccord nul : le stylo repasse sur sa propre trace — augmentez ε pour tisser les entrelacs.`
+          : `Rapport de fréquences proche de ${f1}/${f2}, avec un décalage de ${eps.toFixed(3)} qui fait lentement pivoter la figure.`
       };
     }
   },
@@ -698,17 +866,22 @@ const FAMILIES = [
     math: "C'est la brique de base des <a href='https://fr.wikipedia.org/wiki/Série_de_Fourier' target='_blank' rel='noopener'>séries de Fourier</a> : le théorème de Fourier affirme que n'importe quelle courbe fermée peut s'écrire comme une somme de rotations circulaires — des « épicycles ». Ici il n'y en a que deux, et déjà la variété des formes est étonnante.",
     hist: "Des épicycles de <a href='https://fr.wikipedia.org/wiki/Claude_Ptolémée' target='_blank' rel='noopener'>Ptolémée</a> aux séries de <a href='https://fr.wikipedia.org/wiki/Joseph_Fourier' target='_blank' rel='noopener'>Joseph Fourier</a> (1822), l'idée que tout mouvement périodique se décompose en cercles a mis seize siècles à devenir un théorème. <a href='https://fr.wikipedia.org/wiki/William_Thomson_(Lord_Kelvin)' target='_blank' rel='noopener'>Lord Kelvin</a> la rend mécanique en 1873 : ses machines à engrenages prédisaient les marées dans tous les ports de l'Empire britannique.",
     world: "Ce principe fait tourner le monde numérique : JPEG et MP3 compressent images et sons en gardant les « grands cercles » et en jetant les petits. Et dès 1873, Lord Kelvin construisait des machines à engrenages qui sommaient des rotations pour prédire les marées.",
-    make() {
-      const a = ri(1, 7);
-      let b = ri(2, 11);
-      while (gcd(a, b) > 1) b = ri(2, 11);
-      const p = ri(2, 4), q = ri(2, 4);
+    params: [
+      { k: 'a', label: "fréquence a", min: 1, max: 7, step: 1, rand: () => ri(1, 7) },
+      { k: 'b', label: "fréquence b", min: 1, max: 11, step: 1, rand: () => ri(2, 11) },
+      { k: 'm', label: "diviseur de x", min: 1, max: 4, step: 1, rand: () => ri(2, 4) },
+      { k: 'q', label: "diviseur de y", min: 1, max: 4, step: 1, rand: () => ri(2, 4) }
+    ],
+    curve(p) {
+      const a = p.a, b = p.b, m = p.m, q = p.q;
       return {
-        fn: t => [Math.cos(a * t) + Math.cos(b * t) / p,
+        fn: t => [Math.cos(a * t) + Math.cos(b * t) / m,
                   Math.sin(a * t) + Math.sin(b * t) / q],
         tMax: TAU,
-        formula: `x(t) = cos(${a}t) + cos(${b}t)/${p}<br>y(t) = sin(${a}t) + sin(${b}t)/${q}`,
-        note: `Une rotation de fréquence ${a} portant une rotation de fréquence ${b}, ${Math.abs(b - a)} fois plus ${b > a ? 'rapide' : 'lente'} et plus petite.`
+        formula: `x(t) = cos(${a}t) + cos(${b}t)/${m}<br>y(t) = sin(${a}t) + sin(${b}t)/${q}`,
+        note: a === b
+          ? `a = b : les deux rotations se confondent en une seule — montez b pour voir les boucles apparaître.`
+          : `Une rotation de fréquence ${a} portant une rotation de fréquence ${b}, ${Math.abs(b - a)} fois plus ${b > a ? 'rapide' : 'lente'} et plus petite.`
       };
     }
   },
@@ -719,9 +892,12 @@ const FAMILIES = [
     math: "r = e^(bθ) : le rayon croît exponentiellement avec l'angle. Cette spirale est « équiangle » : elle coupe tous les rayons issus du centre sous le même angle. Et elle est autosimilaire : zoomer sur son centre redonne exactement la même spirale, à l'infini. Jacques Bernoulli l'admirait tant qu'il la voulait gravée sur sa tombe : Eadem mutata resurgo — « changée, je renais identique ».",
     hist: "<a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>Descartes</a> la décrit en 1638, mais c'est <a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacques Bernoulli</a> qui lui voue une passion : il exigea qu'elle orne sa tombe avec la devise Eadem mutata resurgo — « changée, je renais identique ». Ironie posthume : le graveur, dépassé, cisela une banale spirale d'Archimède. Elle y est toujours, à Bâle.",
     world: "La coquille du nautile grandit ainsi car l'animal s'agrandit sans changer de proportions. Même logique pour les bras des galaxies spirales, l'œil des cyclones, et le vol du faucon qui fond sur sa proie en gardant celle-ci sous le même angle de vue.",
-    make() {
-      const b = rf(0.10, 0.22);
-      const turns = ri(4, 6);
+    params: [
+      { k: 'b', label: "croissance b", min: 0.05, max: 0.3, step: 0.01, rand: () => rf(0.1, 0.22) },
+      { k: 'turns', label: "nombre de tours", min: 3, max: 7, step: 1, rand: () => ri(4, 6) }
+    ],
+    curve(p) {
+      const b = p.b, turns = p.turns;
       const growth = Math.exp(b * TAU);
       return {
         fn: t => { const r = Math.exp(b * t); return [r * Math.cos(t), r * Math.sin(t)]; },
@@ -738,13 +914,18 @@ const FAMILIES = [
     math: "r = a + b·cos θ, la famille des limaçons de Pascal. Trois régimes : a = b donne la cardioïde et sa pointe (le rayon s'annule juste un instant) ; a < b fait passer le rayon en négatif, d'où une boucle intérieure ; a > b garde une courbe lisse. Un seul paramètre à franchir, et la forme change de nature — les mathématiciens appellent cela une bifurcation.",
     hist: "Le limaçon porte le nom d'<a href='https://fr.wikipedia.org/wiki/Étienne_Pascal' target='_blank' rel='noopener'>Étienne Pascal</a>, père de Blaise — un baptême dû à leur ami Roberval. La <a href='https://fr.wikipedia.org/wiki/Cardioïde' target='_blank' rel='noopener'>cardioïde</a> (kardia, le cœur) est nommée par Johann Castillon en 1741. Depuis 1980, elle connaît une seconde jeunesse : c'est très exactement le grand cœur central de l'<a href='https://fr.wikipedia.org/wiki/Ensemble_de_Mandelbrot' target='_blank' rel='noopener'>ensemble de Mandelbrot</a>.",
     world: "La cardioïde est partout : c'est le reflet lumineux au fond d'une tasse de café, la zone de sensibilité des micros « cardioïdes » de studio, et le grand cœur central de la fractale de Mandelbrot.",
-    make() {
-      const a = ri(1, 3), b = ri(1, 3);
+    params: [
+      { k: 'a', label: "constante a", min: 0.5, max: 3, step: 0.5, rand: () => ri(1, 3) },
+      { k: 'b', label: "oscillation b", min: 0.5, max: 3, step: 0.5, rand: () => ri(1, 3) }
+    ],
+    curve(p) {
+      const a = p.a, b = p.b;
+      const egal = Math.abs(a - b) < 0.001;
       return {
         fn: t => { const r = a + b * Math.cos(t); return [r * Math.cos(t), r * Math.sin(t)]; },
         tMax: TAU,
         formula: `r(θ) = ${a} + ${b}·cos(θ)`,
-        note: a === b ? `a = b = ${a} : c'est la cardioïde, avec sa pointe caractéristique.` :
+        note: egal ? `a = b = ${a} : c'est la cardioïde, avec sa pointe caractéristique.` :
               a < b ? `a < b : le rayon devient négatif par moments, ce qui crée la boucle intérieure.` :
               `a > b : le rayon ne s'annule jamais, la courbe reste lisse.`
       };
@@ -756,15 +937,18 @@ const FAMILIES = [
     math: "|x/a|ⁿ + |y/b|ⁿ = 1 : on prend l'équation du cercle et on remplace les carrés par une puissance n quelconque. Une idée toute simple — changer un exposant — qui engendre un continuum de formes entre le losange, le cercle et le carré.",
     hist: "<a href='https://fr.wikipedia.org/wiki/Gabriel_Lamé' target='_blank' rel='noopener'>Gabriel Lamé</a> généralise l'ellipse en 1818 par curiosité d'exposant. Le designer danois <a href='https://fr.wikipedia.org/wiki/Piet_Hein_(physicien)' target='_blank' rel='noopener'>Piet Hein</a> la ressuscite en 1959 : sommé de choisir entre rond-point et rectangle pour la place <a href='https://fr.wikipedia.org/wiki/Sergels_torg' target='_blank' rel='noopener'>Sergels torg</a> à Stockholm, il refuse le dilemme et impose la superellipse.",
     world: "Le designer danois Piet Hein l'a rendue célèbre en dessinant la place Sergels Torg à Stockholm avec une superellipse. Aujourd'hui, les icônes « squircle » de vos smartphones en sont — un compromis élégant entre carré et cercle.",
-    make() {
-      const n = pick([rf(0.6, 0.9), rf(1.2, 1.8), rf(2.5, 5)]);
-      const a = 1, b = pick([1, 1, rf(0.6, 0.9)]);
+    params: [
+      { k: 'n', label: "exposant n", min: 0.5, max: 5, step: 0.1, rand: () => pick([rf(0.6, 0.9), rf(1.2, 1.8), rf(2.5, 5)]) },
+      { k: 'b', label: "hauteur b", min: 0.5, max: 1, step: 0.05, rand: () => pick([1, 1, rf(0.6, 0.9)]) }
+    ],
+    curve(p) {
+      const n = p.n, a = 1, b = p.b;
       const e = 2 / n;
       const sp = (v, ex) => Math.sign(v) * Math.pow(Math.abs(v), ex);
       return {
         fn: t => [a * sp(Math.cos(t), e), b * sp(Math.sin(t), e)],
         tMax: TAU,
-        formula: `|x/${a}|<sup>${n.toFixed(1)}</sup> + |y/${b === 1 ? 1 : b.toFixed(1)}|<sup>${n.toFixed(1)}</sup> = 1`,
+        formula: `|x/${a}|<sup>${n.toFixed(1)}</sup> + |y/${b.toFixed(2)}|<sup>${n.toFixed(1)}</sup> = 1`,
         note: n < 1 ? `n = ${n.toFixed(1)} < 1 : la courbe se creuse en étoile à quatre branches.` :
               n < 2 ? `n = ${n.toFixed(1)} : entre le losange (n = 1) et l'ellipse (n = 2).` :
               `n = ${n.toFixed(1)} > 2 : la courbe se rapproche du rectangle arrondi.`
@@ -777,14 +961,18 @@ const FAMILIES = [
     math: "Selon la distance d du point au centre de la roue : d < 1 (à l'intérieur) donne une ondulation douce, d = 1 (sur la jante) la cycloïde et ses rebroussements, d > 1 (à l'extérieur, comme le rebord d'une roue de train) des boucles — ce point recule par rapport au sol à chaque tour !",
     hist: "La <a href='https://fr.wikipedia.org/wiki/Cycloïde' target='_blank' rel='noopener'>cycloïde</a> fut « l'Hélène des géomètres » : Galilée, Torricelli, <a href='https://fr.wikipedia.org/wiki/Blaise_Pascal' target='_blank' rel='noopener'>Pascal</a> et Roberval se disputèrent ses secrets. En 1696, <a href='https://fr.wikipedia.org/wiki/Jean_Bernoulli' target='_blank' rel='noopener'>Jean Bernoulli</a> lance le défi de la <a href='https://fr.wikipedia.org/wiki/Courbe_brachistochrone' target='_blank' rel='noopener'>brachistochrone</a> ; Newton, piqué au vif, le résout en une nuit. <a href='https://fr.wikipedia.org/wiki/Christiaan_Huygens' target='_blank' rel='noopener'>Huygens</a>, lui, en avait fait le cœur de ses horloges dès 1673.",
     world: "La cycloïde est une star de l'histoire des maths : c'est la brachistochrone, le toboggan le plus rapide entre deux points (défi de Jean Bernoulli, 1696, résolu par Newton en une nuit), et Huygens en a fait des horloges à balancier parfaitement régulier.",
-    make() {
-      const d = pick([rf(0.4, 0.8), 1, rf(1.3, 2.2)]);
-      const arches = 3;
+    params: [
+      { k: 'd', label: "distance au centre d", min: 0.2, max: 2.4, step: 0.1, rand: () => pick([rf(0.4, 0.8), 1, rf(1.3, 2.2)]) },
+      { k: 'arches', label: "nombre d'arches", min: 2, max: 5, step: 1, rand: () => 3 }
+    ],
+    curve(p) {
+      const d = p.d, arches = p.arches;
+      const jante = Math.abs(d - 1) < 0.05;
       return {
         fn: t => [t - d * Math.sin(t), 1 - d * Math.cos(t)],
         tMax: TAU * arches,
-        formula: `x(t) = t − ${d === 1 ? '' : d.toFixed(1) + '·'}sin(t)<br>y(t) = 1 − ${d === 1 ? '' : d.toFixed(1) + '·'}cos(t)`,
-        note: d === 1 ? `d = 1 : le point est sur la jante — c'est la cycloïde, avec ses pointes au sol.` :
+        formula: `x(t) = t − ${jante ? '' : d.toFixed(1) + '·'}sin(t)<br>y(t) = 1 − ${jante ? '' : d.toFixed(1) + '·'}cos(t)`,
+        note: jante ? `d = 1 : le point est sur la jante — c'est la cycloïde, avec ses pointes au sol.` :
               d < 1 ? `d = ${d.toFixed(1)} < 1 : le point est à l'intérieur de la roue, la courbe ondule sans toucher le sol.` :
               `d = ${d.toFixed(1)} > 1 : le point dépasse la jante et fait des boucles — il recule par moments !`
       };
@@ -797,8 +985,12 @@ const FAMILIES = [
     math: "Découverte par Temple Fay en 1989, cette formule mélange e^(cos θ), un cosinus et une puissance cinquième de sinus. Le terme sin⁵(θ/12) a une période de 24π : il faut 12 tours complets pour que le motif entier apparaisse. C'est un bel exemple de superposition de périodes différentes.",
     hist: "Temple H. Fay publie cette courbe en 1989 dans l'American Mathematical Monthly ; devenue virale avant Internet, elle est aujourd'hui un classique des cours de <a href='https://fr.wikipedia.org/wiki/Coordonnées_polaires' target='_blank' rel='noopener'>coordonnées polaires</a> et des galeries de tracés mathématiques.",
     world: "Le papillon montre qu'une formule d'une ligne peut engendrer une forme organique et vivante — c'est exactement la démarche de l'art génératif, et une porte d'entrée ludique vers les mathématiques expérimentales sur ordinateur.",
-    make() {
-      const A = ri(2, 4), B = ri(3, 6);
+    params: [
+      { k: 'A', label: "creusement A", min: 1, max: 5, step: 1, rand: () => ri(2, 4) },
+      { k: 'BB', label: "lobes B", min: 2, max: 7, step: 1, rand: () => ri(3, 6) }
+    ],
+    curve(p) {
+      const A = p.A, B = p.BB;
       return {
         fn: t => {
           const r = Math.exp(Math.cos(t)) - A * Math.cos(B * t) + Math.pow(Math.sin(t / 12), 5);
@@ -963,19 +1155,36 @@ function render(upTo) {
   }
 }
 
-function generate() {
-  cancelAnimationFrame(anim);
-  const fam = selected >= 0 ? FAMILIES[selected] : pick(poolOf(activeTier)).f;
-  const curve = fam.make();
-  const color = pick(COLORS);
+const paramsEl = document.getElementById('params');
+let curFam = null;
+let curColor = COLORS[0];
+let values = {};
+let metaAnim = null;
 
-  document.getElementById('family').textContent = fam.label;
+const clampP = (v, p) => Math.min(p.max, Math.max(p.min, v));
+const snapP = (v, p) => +((Math.round(clampP(v, p) / p.step) * p.step).toFixed(6));
+const decimalsOf = p => (String(p.step).split('.')[1] || '').length;
+const fmtVal = (v, p) => (+v).toFixed(decimalsOf(p));
+
+function stopMeta() {
+  if (metaAnim) {
+    cancelAnimationFrame(metaAnim.raf);
+    if (metaAnim.btn) metaAnim.btn.textContent = '▶';
+    metaAnim = null;
+  }
+}
+
+function snappedValues() {
+  const out = {};
+  curFam.params.forEach(p => { out[p.k] = p.choice ? values[p.k] : snapP(values[p.k], p); });
+  return out;
+}
+
+function rebuild(animate) {
+  cancelAnimationFrame(anim);
+  const curve = curFam.curve(snappedValues());
   document.getElementById('formula').innerHTML = curve.formula;
   document.getElementById('note').textContent = curve.note;
-  document.getElementById('watch').innerHTML = fam.watch;
-  document.getElementById('mathidea').innerHTML = fam.math;
-  document.getElementById('hist').innerHTML = fam.hist;
-  document.getElementById('world').innerHTML = fam.world;
 
   const pts = [];
   const B = curve.box || null;
@@ -997,10 +1206,11 @@ function generate() {
   const ox = (cv.width - w * sx) / 2 - minX * sx;
   const oy = (cv.height - h * sy) / 2 - minY * sy;
   const P = pts.map(p => p ? [p[0] * sx + ox, cv.height - (p[1] * sy + oy)] : null);
-  cur = { P, color, sx, sy, ox, oy, sys: fam.sys || 'cart' };
+  cur = { P, color: curColor, sx, sy, ox, oy, sys: curFam.sys || 'cart' };
 
+  if (!animate || reduced) { render(N); return; }
   let idx = 0;
-  const step = reduced ? N : Math.max(4, Math.round(N / 260));
+  const step = Math.max(4, Math.round(N / 260));
   function frame() {
     idx = Math.min(idx + step, N);
     render(idx);
@@ -1009,6 +1219,115 @@ function generate() {
   frame();
 }
 
+function buildParamsUI() {
+  paramsEl.innerHTML = '';
+  curFam.params.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'param';
+    const head = document.createElement('div');
+    head.className = 'param-head';
+    if (p.choice) {
+      head.innerHTML = '<span>' + p.label + '</span>';
+      const grp = document.createElement('div');
+      grp.className = 'choice-row';
+      p.choice.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.textContent = (p.names && p.names[i]) || opt;
+        b.dataset.val = opt;
+        b.addEventListener('click', () => {
+          stopMeta();
+          values[p.k] = opt;
+          syncUI();
+          rebuild(false);
+        });
+        grp.appendChild(b);
+      });
+      row.appendChild(head);
+      row.appendChild(grp);
+    } else {
+      head.innerHTML = '<span>' + p.label + '</span><span class="param-val"></span>';
+      const line = document.createElement('div');
+      line.className = 'param-row';
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = p.min; input.max = p.max; input.step = p.step;
+      input.setAttribute('aria-label', p.label);
+      input.addEventListener('input', () => {
+        stopMeta();
+        values[p.k] = +input.value;
+        syncUI();
+        rebuild(false);
+      });
+      const mb = document.createElement('button');
+      mb.className = 'meta';
+      mb.textContent = '▶';
+      mb.title = 'Faire varier ce paramètre automatiquement';
+      mb.setAttribute('aria-label', 'Faire varier ' + p.label);
+      mb.addEventListener('click', () => toggleMeta(p, mb));
+      line.appendChild(input);
+      line.appendChild(mb);
+      row.appendChild(head);
+      row.appendChild(line);
+    }
+    paramsEl.appendChild(row);
+  });
+}
+
+function syncUI() {
+  paramsEl.querySelectorAll('.param').forEach((row, i) => {
+    const p = curFam.params[i];
+    if (p.choice) {
+      row.querySelectorAll('.choice-btn').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.val === values[p.k])));
+    } else {
+      row.querySelector('input').value = clampP(values[p.k], p);
+      row.querySelector('.param-val').textContent = fmtVal(snapP(values[p.k], p), p);
+    }
+  });
+}
+
+function toggleMeta(p, btn) {
+  if (metaAnim && metaAnim.key === p.k) { stopMeta(); return; }
+  stopMeta();
+  metaAnim = { key: p.k, dir: 1, btn, raf: 0 };
+  btn.textContent = '⏸';
+  const speed = (p.max - p.min) / 260;
+  const tick = () => {
+    if (!metaAnim || metaAnim.key !== p.k) return;
+    let v = values[p.k] + speed * metaAnim.dir;
+    if (v >= p.max) { v = p.max; metaAnim.dir = -1; }
+    else if (v <= p.min) { v = p.min; metaAnim.dir = 1; }
+    values[p.k] = v;
+    syncUI();
+    rebuild(false);
+    metaAnim.raf = requestAnimationFrame(tick);
+  };
+  metaAnim.raf = requestAnimationFrame(tick);
+}
+
+function generate() {
+  stopMeta();
+  const fam = selected >= 0 ? FAMILIES[selected] : pick(poolOf(activeTier)).f;
+  if (fam !== curFam) {
+    curFam = fam;
+    document.getElementById('family').textContent = fam.label;
+    document.getElementById('watch').innerHTML = fam.watch;
+    document.getElementById('mathidea').innerHTML = fam.math;
+    document.getElementById('hist').innerHTML = fam.hist;
+    document.getElementById('world').innerHTML = fam.world;
+    buildParamsUI();
+  }
+  values = {};
+  fam.params.forEach(p => {
+    values[p.k] = p.choice ? p.choice[ri(0, p.choice.length - 1)]
+      : p.rand ? clampP(p.rand(), p) : rf(p.min, p.max);
+  });
+  if (fam.tune) fam.tune(values);
+  curColor = pick(COLORS);
+  syncUI();
+  rebuild(true);
+}
 const planBtn = document.getElementById('plan');
 planBtn.addEventListener('click', () => {
   showGrid = !showGrid;
