@@ -129,25 +129,34 @@
   .go:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
   .tiers {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
-    overflow-x: auto;
-    padding: 2px 2px 0;
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 5px;
   }
   .tier {
-    flex: none;
+    flex: 1 1 auto;
     background: transparent;
     color: var(--ink2);
     border: none;
-    border-bottom: 3px solid transparent;
-    padding: 8px 8px 9px;
+    border-radius: 10px;
+    padding: 9px 10px;
     font-family: inherit;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    text-align: center;
+    transition: background 0.12s, color 0.12s;
   }
   .tier:hover { color: var(--heading); }
-  .tier[aria-pressed="true"] { color: var(--heading); border-bottom-color: var(--accent); }
+  .tier[aria-pressed="true"] {
+    background: var(--card);
+    color: var(--heading);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(9, 46, 68, 0.18);
+  }
   .tier:focus-visible { outline: 2px solid var(--heading); outline-offset: 2px; }
   .tier-intro {
     font-size: 13.5px;
@@ -313,11 +322,12 @@ const FAMILIES = [
     math: "y = ax + b : a est la pente (le taux d'accroissement, constant) et b l'ordonnée à l'origine — la hauteur où la droite coupe l'axe vertical. C'est le seul graphe dont la variation est identique partout : la dérivée d'une fonction affine est constante.",
     world: "Tarif fixe plus prix au kilomètre d'un taxi, conversion Celsius-Fahrenheit, vitesse constante sur un graphique distance-temps : dès qu'une grandeur varie régulièrement, une droite la raconte.",
     make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.3, 3);
+      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.3, 1.2);
       const b = rf(-3, 3);
       return {
         fn: t => { const x = t - 5; return [x, a * x + b]; },
         tMax: 10,
+        box: { x: [-5, 5], y: [-7, 7] },
         formula: `y = ${a.toFixed(1)}·x ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}`,
         note: `Pente a = ${a.toFixed(1)} : la droite ${a > 0 ? 'monte' : 'descend'} de ${Math.abs(a).toFixed(1)} à chaque pas vers la droite. Elle coupe l'axe vertical en b = ${b.toFixed(1)}.`
       };
@@ -329,11 +339,13 @@ const FAMILIES = [
     math: "y = ax² + bx + c, le polynôme de degré 2. Le signe de a décide de l'orientation, et le sommet se trouve en x = −b/2a. Toutes les paraboles sont en fait la même courbe plus ou moins étirée — comme les cercles entre eux.",
     world: "La trajectoire d'un ballon, la forme d'un jet d'eau, les miroirs des télescopes et les antennes paraboliques qui concentrent les ondes en un point unique : le foyer.",
     make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.2, 1);
+      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.12, 0.45);
       const b = rf(-2, 2), c = rf(-2, 2);
+      const vy = c - b * b / (4 * a);
       return {
         fn: t => { const x = t - 5; return [x, a * x * x + b * x + c]; },
         tMax: 10,
+        box: { x: [-5, 5], y: a > 0 ? [vy - 1, vy + 11] : [vy - 11, vy + 1] },
         formula: `y = ${a.toFixed(1)}·x² ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}·x ${c >= 0 ? '+' : '−'} ${Math.abs(c).toFixed(1)}`,
         note: `Sommet en x = −b/2a = ${(-b / (2 * a)).toFixed(1)} ; ouverte vers le ${a > 0 ? 'haut' : 'bas'} car a ${a > 0 ? '>' : '<'} 0.`
       };
@@ -345,11 +357,12 @@ const FAMILIES = [
     math: "y = ax³ + bx, un polynôme de degré 3. Quand a et b sont de signes opposés, la courbe possède un maximum et un minimum locaux, séparés par un point d'inflexion où la courbure change de sens.",
     world: "Les cubiques servent partout en ingénierie pour raccorder en douceur deux trajectoires — routes, rails, courbes d'animation — car elles permettent d'ajuster à la fois la position et la pente aux deux extrémités.",
     make() {
-      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.1, 0.4);
+      const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.08, 0.25);
       const k = rf(3, 9), b = -a * k;
       return {
         fn: t => { const x = t - 4; return [x, a * x * x * x + b * x]; },
         tMax: 8,
+        box: { x: [-4, 4], y: [-8, 8] },
         formula: `y = ${a.toFixed(2)}·x³ ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}·x`,
         note: `Extremums locaux en x = ±${Math.sqrt(k / 3).toFixed(1)}, point d'inflexion au centre de symétrie (0, 0).`
       };
@@ -363,8 +376,9 @@ const FAMILIES = [
     make() {
       const k = (Math.random() < 0.5 ? -1 : 1) * rf(1, 5);
       return {
-        fn: t => { const x = -8 + 16 * t; if (Math.abs(x) < 0.6) return null; return [x, k / x]; },
+        fn: t => { const x = -8 + 16 * t; return [x, k / x]; },
         tMax: 1,
+        box: { x: [-8, 8], y: [-8, 8] },
         formula: `y = ${k.toFixed(1)} / x`,
         note: `x·y = ${k.toFixed(1)} sur toute la courbe. Les deux axes sont les asymptotes : la courbe s'en approche indéfiniment sans les toucher.`
       };
@@ -380,6 +394,7 @@ const FAMILIES = [
       return {
         fn: t => { const x = t - 4; return [x, Math.exp(k * x)]; },
         tMax: 7,
+        box: { x: [-4, 3], y: [-0.4, Math.min(9, Math.exp(k > 0 ? k * 3 : -k * 4) * 1.1)] },
         formula: `y = e<sup>${k.toFixed(1)}·x</sup>`,
         note: `${k > 0 ? 'Croissante' : 'Décroissante'} : la valeur ${k > 0 ? 'double' : 'est divisée par 2'} chaque fois que x avance de ln(2)/|k| ≈ ${Math.abs(Math.LN2 / k).toFixed(1)}.`
       };
@@ -454,23 +469,32 @@ const FAMILIES = [
     }
   },
 
-  { label: 'Lemniscate de Bernoulli', palier: 5, sys: 'polar',
-    watch: "Le symbole de l'infini : un huit couché, parcouru d'un seul trait continu qui se croise en son centre.",
-    math: "(x² + y²)² = a²·(x² − y²) : l'ensemble des points dont le produit des distances à deux foyers est constant — un cas particulier des ovales de Cassini. Jacques Bernoulli la baptisa lemniscus, « ruban », en 1694. L'étude de sa longueur d'arc a donné naissance aux fonctions elliptiques.",
-    world: "Le symbole ∞ choisi par Wallis en 1655, les circuits en huit des trains miniatures — et l'analemme, cette figure que dessine le Soleil photographié chaque jour à la même heure pendant un an, lui ressemble étonnamment.",
+  { label: 'Lemniscates', palier: 5, sys: 'polar',
+    watch: "Le symbole de l'infini : un huit couché, parcouru d'un seul trait continu qui se croise en son centre. Deux variantes : celle de Bernoulli, aux boucles rondes, et celle de Gerono, aux boucles aplaties.",
+    math: "La lemniscate de Bernoulli, (x² + y²)² = a²·(x² − y²), est l'ensemble des points dont le produit des distances à deux foyers est constant — un cas particulier des ovales de Cassini. Jacques Bernoulli la baptisa lemniscus, « ruban », en 1694, et l'étude de sa longueur d'arc a donné naissance aux fonctions elliptiques. La lemniscate de Gerono, x⁴ = a²·(x² − y²), lui ressemble mais est une tout autre courbe.",
+    world: "Le symbole ∞ choisi par Wallis en 1655, les circuits en huit des trains miniatures — et l'analemme, cette figure que dessine le Soleil photographié chaque jour à la même heure pendant un an, ressemble à une lemniscate de Gerono déséquilibrée.",
     make() {
+      const type = pick(['bernoulli', 'gerono']);
+      const a = ri(1, 3);
       const rot = ri(0, 11) * 15, rr = rot * Math.PI / 180;
       const cr = Math.cos(rr), sr = Math.sin(rr);
       return {
         fn: t => {
-          const st = Math.sin(t), ct = Math.cos(t), d2 = 1 + st * st;
-          const x = ct / d2, y = st * ct / d2;
+          const st = Math.sin(t), ct = Math.cos(t);
+          let x, y;
+          if (type === 'bernoulli') {
+            const d2 = 1 + st * st;
+            x = a * ct / d2; y = a * st * ct / d2;
+          } else {
+            x = a * ct; y = a * st * ct;
+          }
           return [x * cr - y * sr, x * sr + y * cr];
         },
         tMax: TAU,
-        formula: `(x² + y²)² = x² − y²`,
-        note: rot ? `Tournée de ${rot}° ici. Le croisement central est le « point double » de la courbe.` :
-              `Le croisement central est le « point double » de la courbe.`
+        formula: type === 'bernoulli'
+          ? `(x² + y²)² = ${a * a}·(x² − y²)`
+          : `x⁴ = ${a * a}·(x² − y²)`,
+        note: `Variante de ${type === 'bernoulli' ? 'Bernoulli (boucles rondes)' : 'Gerono (boucles aplaties)'}, a = ${a}${rot ? ', tournée de ' + rot + '°' : ''}. Activez le plan pour voir l'échelle.`
       };
     }
   },
@@ -504,18 +528,20 @@ const FAMILIES = [
     math: "x³ + y³ = 3a·xy : une équation cubique symétrique en x et y. Descartes la proposa en 1638 comme défi à Fermat, qui sut y tracer des tangentes — un préambule au calcul différentiel. L'asymptote oblique a pour équation x + y + a = 0.",
     world: "Le folium est un classique de la géométrie : il montre qu'une équation implicite toute simple peut cacher une boucle, un point double et une asymptote — et que « tracer une courbe » est déjà un vrai problème mathématique.",
     make() {
+      const a = ri(1, 3);
       return {
         fn: t => {
           let u;
-          if (t < 0.25) u = -8 + (t / 0.25) * 6.55;
-          else if (t < 0.28) return null;
-          else u = -0.55 + ((t - 0.28) / 0.72) * 25.55;
+          if (t < 0.48) u = -25 + (t / 0.48) * 23.97;
+          else if (t < 0.52) return null;
+          else u = -0.97 + ((t - 0.52) / 0.48) * 25.97;
           const dnm = 1 + u * u * u;
-          return [3 * u / dnm, 3 * u * u / dnm];
+          return [3 * a * u / dnm, 3 * a * u * u / dnm];
         },
         tMax: 1,
-        formula: `x³ + y³ = 3·x·y`,
-        note: `La boucle passe par l'origine (le point double) ; les deux ailes frôlent l'asymptote oblique x + y + 1 = 0 sans jamais l'atteindre.`
+        box: { x: [-4.1 * a, 3.3 * a], y: [-2.8 * a, 2.2 * a] },
+        formula: `x³ + y³ = ${3 * a}·x·y`,
+        note: `La boucle passe par l'origine (le point double) ; chaque aile file le long de l'asymptote oblique x + y + ${a} = 0 et sort du cadre. Activez le plan pour voir l'échelle a = ${a}.`
       };
     }
   },
@@ -819,12 +845,12 @@ const niceStep = (range, target) => {
 const fmt = v => String(parseFloat(v.toPrecision(3)));
 
 function drawGrid() {
-  const { sc, ox, oy, sys } = cur;
+  const { sx, sy, ox, oy, sys } = cur;
   const W = cv.width, H = cv.height;
-  const x2s = x => x * sc + ox;
-  const y2s = y => H - (y * sc + oy);
-  const s2x = X => (X - ox) / sc;
-  const s2y = Y => (H - Y - oy) / sc;
+  const x2s = x => x * sx + ox;
+  const y2s = y => H - (y * sy + oy);
+  const s2x = X => (X - ox) / sx;
+  const s2y = Y => (H - Y - oy) / sy;
   const grid = 'rgba(234,242,249,0.11)', axis = 'rgba(234,242,249,0.40)', txt = 'rgba(234,242,249,0.70)';
   ctx.font = '15px system-ui, sans-serif';
   ctx.lineWidth = 1;
@@ -837,15 +863,15 @@ function drawGrid() {
     const step = niceStep(rmax, 4);
     ctx.fillStyle = txt;
     for (let r = step; r <= rmax; r += step) {
-      ctx.beginPath(); ctx.arc(cx, cy, r * sc, 0, TAU);
+      ctx.beginPath(); ctx.arc(cx, cy, r * sx, 0, TAU);
       ctx.strokeStyle = grid; ctx.stroke();
-      const lx = cx + r * sc + 5;
+      const lx = cx + r * sx + 5;
       if (lx < W - 30 && cy > 20 && cy < H - 10) ctx.fillText('r=' + fmt(r), lx, cy - 7);
     }
     for (let a = 0; a < 360; a += 30) {
       const th = a * Math.PI / 180;
       ctx.beginPath(); ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(th) * rmax * sc, cy - Math.sin(th) * rmax * sc);
+      ctx.lineTo(cx + Math.cos(th) * rmax * sx, cy - Math.sin(th) * rmax * sx);
       ctx.strokeStyle = a % 90 === 0 ? axis : grid; ctx.stroke();
     }
     ctx.fillStyle = txt;
@@ -853,16 +879,17 @@ function drawGrid() {
     if (cx > 30 && cx < W - 40) { ctx.fillText('90°', cx + 7, 22); ctx.fillText('270°', cx + 7, H - 10); }
   } else {
     const xMin = s2x(0), xMax = s2x(W), yMin = s2y(H), yMax = s2y(0);
-    const step = niceStep(Math.max(xMax - xMin, yMax - yMin), 8);
+    const stepX = niceStep(xMax - xMin, 8);
+    const stepY = niceStep(yMax - yMin, 6);
     ctx.fillStyle = txt;
-    for (let x = Math.ceil(xMin / step) * step; x <= xMax; x += step) {
-      const X = x2s(x), isAxis = Math.abs(x) < step / 2;
+    for (let x = Math.ceil(xMin / stepX) * stepX; x <= xMax; x += stepX) {
+      const X = x2s(x), isAxis = Math.abs(x) < stepX / 2;
       ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H);
       ctx.strokeStyle = isAxis ? axis : grid; ctx.stroke();
       if (!isAxis && X < W - 24) ctx.fillText(fmt(x), X + 4, H - 10);
     }
-    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
-      const Y = y2s(y), isAxis = Math.abs(y) < step / 2;
+    for (let y = Math.ceil(yMin / stepY) * stepY; y <= yMax; y += stepY) {
+      const Y = y2s(y), isAxis = Math.abs(y) < stepY / 2;
       ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y);
       ctx.strokeStyle = isAxis ? axis : grid; ctx.stroke();
       if (!isAxis && Y > 20) ctx.fillText(fmt(y), 8, Y - 5);
@@ -918,21 +945,26 @@ function generate() {
   document.getElementById('world').textContent = fam.world;
 
   const pts = [];
+  const B = curve.box || null;
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (let i = 0; i <= N; i++) {
     const v = curve.fn(i / N * curve.tMax);
     if (!v) { pts.push(null); continue; }
     const [x, y] = v;
+    if (B && (x < B.x[0] || x > B.x[1] || y < B.y[0] || y > B.y[1])) { pts.push(null); continue; }
     pts.push([x, y]);
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
+  if (B) { minX = B.x[0]; maxX = B.x[1]; minY = B.y[0]; maxY = B.y[1]; }
   const w = maxX - minX || 1, h = maxY - minY || 1;
-  const sc = Math.min((cv.width - 80) / w, (cv.height - 80) / h);
-  const ox = (cv.width - w * sc) / 2 - minX * sc;
-  const oy = (cv.height - h * sc) / 2 - minY * sc;
-  const P = pts.map(p => p ? [p[0] * sc + ox, cv.height - (p[1] * sc + oy)] : null);
-  cur = { P, color, sc, ox, oy, sys: fam.sys || 'cart' };
+  let sx, sy;
+  if (B) { sx = (cv.width - 80) / w; sy = (cv.height - 80) / h; }
+  else { sx = sy = Math.min((cv.width - 80) / w, (cv.height - 80) / h); }
+  const ox = (cv.width - w * sx) / 2 - minX * sx;
+  const oy = (cv.height - h * sy) / 2 - minY * sy;
+  const P = pts.map(p => p ? [p[0] * sx + ox, cv.height - (p[1] * sy + oy)] : null);
+  cur = { P, color, sx, sy, ox, oy, sys: fam.sys || 'cart' };
 
   let idx = 0;
   const step = reduced ? N : Math.max(4, Math.round(N / 260));
