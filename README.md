@@ -1,6 +1,6 @@
 # Courbes élégantes
 
-Générateur pédagogique de courbes mathématiques, à la charte Nautilus Energy.
+Générateur pédagogique de courbes mathématiques, à l'esthétique inspirée de l'océan.
 
 Une application web autonome (un seul fichier `index.html`, aucune dépendance) qui tire au hasard une formule parmi 12 familles de courbes — Lissajous, rosaces, spirographe, épitrochoïde, hypocycloïde, harmonographe, mélange harmonique, spirale logarithmique, cardioïde, superellipse, trochoïde, papillon de Fay — puis anime son tracé et affiche :
 
