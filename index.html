@@ -243,6 +243,13 @@
     margin-bottom: 6px;
   }
   .learn p { font-size: 15px; line-height: 1.75; color: var(--ink); max-width: 62ch; }
+  .learn a {
+    color: var(--accent);
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .learn a:hover { text-decoration-style: solid; }
   @media (prefers-reduced-motion: reduce) {
     .go, .chip { transition: none; }
   }
@@ -276,6 +283,7 @@
     <div class="learn">
       <div><div class="lbl">Ce que vous regardez</div><p id="watch"></p></div>
       <div><div class="lbl">L'idée mathématique</div><p id="mathidea"></p></div>
+      <div><div class="lbl">Un peu d'histoire</div><p id="hist"></p></div>
       <div><div class="lbl">Dans le monde réel</div><p id="world"></p></div>
     </div>
   </div>
@@ -320,6 +328,7 @@ const FAMILIES = [
   { label: 'Droite affine', palier: 1,
     watch: "La ligne la plus simple qui soit : à chaque pas d'une unité vers la droite, elle monte (ou descend) toujours de la même hauteur a. Deux nombres suffisent à la décrire entièrement.",
     math: "y = ax + b : a est la pente (le taux d'accroissement, constant) et b l'ordonnée à l'origine — la hauteur où la droite coupe l'axe vertical. C'est le seul graphe dont la variation est identique partout : la dérivée d'une fonction affine est constante.",
+    hist: "La géométrie analytique — l'idée de représenter une équation par une courbe dans un repère — naît en 1637 dans La Géométrie de <a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>René Descartes</a>, publiée en annexe du Discours de la méthode. Repérer un point par deux nombres nous semble évident ; il aura pourtant fallu attendre deux millénaires après <a href='https://fr.wikipedia.org/wiki/Euclide' target='_blank' rel='noopener'>Euclide</a> pour franchir ce pas.",
     world: "Tarif fixe plus prix au kilomètre d'un taxi, conversion Celsius-Fahrenheit, vitesse constante sur un graphique distance-temps : dès qu'une grandeur varie régulièrement, une droite la raconte.",
     make() {
       const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.3, 1.2);
@@ -337,6 +346,7 @@ const FAMILIES = [
   { label: 'Parabole', palier: 1,
     watch: "Une courbe symétrique en forme de bol ou de dôme, qui descend puis remonte autour d'un sommet. Plus on s'éloigne du sommet, plus elle est raide.",
     math: "y = ax² + bx + c, le polynôme de degré 2. Le signe de a décide de l'orientation, et le sommet se trouve en x = −b/2a. Toutes les paraboles sont en fait la même courbe plus ou moins étirée — comme les cercles entre eux.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Apollonios_de_Perga' target='_blank' rel='noopener'>Apollonios de Perga</a> l'étudie au IIIᵉ siècle av. J.-C. comme section d'un cône, aux côtés de l'ellipse et de l'hyperbole. Deux mille ans plus tard, <a href='https://fr.wikipedia.org/wiki/Galilée_(savant)' target='_blank' rel='noopener'>Galilée</a> démontre que tout projectile suit une parabole — première rencontre entre une <a href='https://fr.wikipedia.org/wiki/Conique' target='_blank' rel='noopener'>conique</a> antique et le mouvement réel.",
     world: "La trajectoire d'un ballon, la forme d'un jet d'eau, les miroirs des télescopes et les antennes paraboliques qui concentrent les ondes en un point unique : le foyer.",
     make() {
       const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.12, 0.45);
@@ -355,6 +365,7 @@ const FAMILIES = [
   { label: 'Cubique', palier: 1,
     watch: "Une vague : la courbe monte, s'infléchit, redescend, puis repart — ou l'inverse. Pas de symétrie haut-bas, mais un centre de symétrie au milieu.",
     math: "y = ax³ + bx, un polynôme de degré 3. Quand a et b sont de signes opposés, la courbe possède un maximum et un minimum locaux, séparés par un point d'inflexion où la courbure change de sens.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Isaac_Newton' target='_blank' rel='noopener'>Isaac Newton</a> consacra un traité entier aux cubiques (1704), y recensant 72 espèces — un travail de naturaliste appliqué aux courbes. Leurs descendantes directes, les <a href='https://fr.wikipedia.org/wiki/Spline' target='_blank' rel='noopener'>splines</a>, sont nées dans les années 1960 chez Citroën et Renault pour dessiner les carrosseries par ordinateur.",
     world: "Les cubiques servent partout en ingénierie pour raccorder en douceur deux trajectoires — routes, rails, courbes d'animation — car elles permettent d'ajuster à la fois la position et la pente aux deux extrémités.",
     make() {
       const a = (Math.random() < 0.5 ? -1 : 1) * rf(0.08, 0.25);
@@ -372,6 +383,7 @@ const FAMILIES = [
   { label: 'Hyperbole', palier: 1,
     watch: "Deux branches qui se fuient : la courbe plonge le long de l'axe vertical sans jamais le toucher, et s'aplatit le long de l'axe horizontal sans jamais l'atteindre. Ces droites interdites sont les asymptotes.",
     math: "y = k/x traduit la proportionnalité inverse : quand x double, y est divisé par deux. Le produit x·y reste constant, égal à k — chaque point de la courbe forme avec les axes un rectangle de même aire.",
+    hist: "Troisième des <a href='https://fr.wikipedia.org/wiki/Conique' target='_blank' rel='noopener'>coniques</a> d'<a href='https://fr.wikipedia.org/wiki/Apollonios_de_Perga' target='_blank' rel='noopener'>Apollonios</a>, l'hyperbole doit son nom (« excès ») à la façon dont elle coupe le cône. Au XVIIᵉ siècle, <a href='https://fr.wikipedia.org/wiki/Robert_Boyle' target='_blank' rel='noopener'>Robert Boyle</a> et Edme Mariotte la retrouvent dans leurs mesures sur les gaz : la <a href='https://fr.wikipedia.org/wiki/Loi_de_Boyle-Mariotte' target='_blank' rel='noopener'>loi de Boyle-Mariotte</a> est une hyperbole expérimentale.",
     world: "Loi de Boyle-Mariotte (pression × volume constant), temps de trajet en fonction de la vitesse, focales en photographie : la proportionnalité inverse est partout où « plus de l'un » signifie « d'autant moins de l'autre ».",
     make() {
       const k = (Math.random() < 0.5 ? -1 : 1) * rf(1, 5);
@@ -388,6 +400,7 @@ const FAMILIES = [
   { label: 'Exponentielle', palier: 1,
     watch: "Une courbe qui semble d'abord ramper, puis s'envole — ou qui s'éteint doucement si k est négatif. Sa signature : elle est multipliée par le même facteur à intervalles réguliers.",
     math: "y = e^(kx). Sa propriété fondamentale : sa vitesse de variation est proportionnelle à sa propre valeur — c'est la seule fonction (à un facteur près) égale à sa dérivée. Elle double (ou diminue de moitié) tous les ln(2)/k.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacob Bernoulli</a> la rencontre en 1683 en étudiant les intérêts composés, et découvre au passage le nombre <a href='https://fr.wikipedia.org/wiki/E_(nombre)' target='_blank' rel='noopener'>e</a> ≈ 2,718. C'est <a href='https://fr.wikipedia.org/wiki/Leonhard_Euler' target='_blank' rel='noopener'>Leonhard Euler</a> qui, vers 1730, lui donne son nom, sa notation et sa théorie — jusqu'à la célèbre identité e<sup>iπ</sup> + 1 = 0.",
     world: "Intérêts composés, croissance d'une population de bactéries, décroissance du carbone 14, charge d'un condensateur : dès que « la variation dépend du stock », l'exponentielle apparaît.",
     make() {
       const k = (Math.random() < 0.5 ? -1 : 1) * rf(0.4, 1);
@@ -404,6 +417,7 @@ const FAMILIES = [
   { label: 'Sinusoïde', palier: 1,
     watch: "L'onde par excellence : une oscillation parfaitement régulière entre −A et +A, qui se répète à l'identique. Trois nombres la gouvernent : amplitude, fréquence et phase.",
     math: "y = A·sin(ωx + φ). Le sinus vient du cercle : c'est la hauteur d'un point qui tourne à vitesse constante. Sa période vaut 2π/ω, et le théorème de Fourier affirme que toute onde périodique est une somme de sinusoïdes.",
+    hist: "Les premières tables de sinus viennent de l'astronomie indienne (<a href='https://fr.wikipedia.org/wiki/Aryabhata' target='_blank' rel='noopener'>Aryabhata</a>, Vᵉ siècle) ; le mot « sinus » naît d'une erreur de traduction entre l'arabe et le latin. En 1822, <a href='https://fr.wikipedia.org/wiki/Joseph_Fourier' target='_blank' rel='noopener'>Joseph Fourier</a> en fait la brique universelle de la physique : toute onde se décompose en sinusoïdes.",
     world: "Le courant de la prise électrique (50 Hz), le son d'un diapason, la houle, la lumière : la physique des ondes s'écrit en sinus. Même les saisons suivent une sinusoïde de période un an.",
     make() {
       const A = rf(0.5, 2), w = ri(1, 4), phi = ri(0, 6) * 30;
@@ -420,6 +434,7 @@ const FAMILIES = [
   { label: 'Cercle et ellipse', palier: 2,
     watch: "Le cercle : tous les points à égale distance du centre. Étirez-le dans une direction et vous obtenez l'ellipse — un rayon horizontal a et un rayon vertical b différents.",
     math: "x = a·cos(t), y = b·sin(t) : un point qui tourne, dont on étire les deux coordonnées différemment. L'ellipse possède deux foyers : la somme des distances d'un point de la courbe à ces foyers est constante — d'où le tracé « du jardinier » avec une ficelle et deux piquets.",
+    hist: "Pour les Grecs, le cercle était la figure parfaite — les astres ne pouvaient que le suivre. En 1609, <a href='https://fr.wikipedia.org/wiki/Johannes_Kepler' target='_blank' rel='noopener'>Johannes Kepler</a>, après des années de calculs sur l'orbite de Mars, ose briser le dogme : les orbites sont des ellipses. Ses <a href='https://fr.wikipedia.org/wiki/Lois_de_Kepler' target='_blank' rel='noopener'>trois lois</a> fondent la mécanique céleste de Newton.",
     world: "Kepler l'a découvert en 1609 : les planètes décrivent des ellipses dont le Soleil occupe un foyer. Et dans les galeries elliptiques, un murmure lancé d'un foyer s'entend distinctement à l'autre.",
     make() {
       const a = ri(1, 4), b = ri(1, 4);
@@ -436,6 +451,7 @@ const FAMILIES = [
   { label: "Spirale d'Archimède", palier: 4, sys: 'polar',
     watch: "La spirale du tourne-disque : des spires parfaitement équidistantes, comme un cordage enroulé sur lui-même. Elle grandit sans jamais accélérer.",
     math: "r = a·θ : le rayon croît proportionnellement à l'angle. À chaque tour complet, il augmente exactement de 2πa — comparez avec la spirale logarithmique, qui est multipliée à chaque tour. Archimède l'étudia vers 225 av. J.-C.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Archimède' target='_blank' rel='noopener'>Archimède</a> lui consacre un traité entier, Des spirales, vers 225 av. J.-C., et s'en sert pour attaquer deux monstres de la géométrie grecque : la <a href='https://fr.wikipedia.org/wiki/Trisection_de_l%27angle' target='_blank' rel='noopener'>trisection de l'angle</a> et la <a href='https://fr.wikipedia.org/wiki/Quadrature_du_cercle' target='_blank' rel='noopener'>quadrature du cercle</a> — insolubles à la règle et au compas, mais pas à la spirale !",
     world: "Le sillon d'un disque vinyle, le ressort spiral des montres mécaniques, un tuyau d'arrosage enroulé, et les compresseurs « scroll » des climatiseurs, qui compriment le gaz entre deux spirales d'Archimède imbriquées.",
     make() {
       const a = rf(0.3, 1), turns = ri(4, 7);
@@ -451,7 +467,8 @@ const FAMILIES = [
   { label: 'Spirale de Fermat', palier: 4, sys: 'polar',
     watch: "Deux bras symétriques qui s'enroulent autour du centre en se resserrant : le rayon croît comme une racine carrée — vite au début, puis de plus en plus lentement.",
     math: "r² = a²·θ, soit r = ±a√θ : chaque angle donne deux rayons opposés, d'où les deux branches en parfaite symétrie centrale. Les spires se resserrent parce que la racine carrée croît de moins en moins vite.",
-    world: "C'est la spirale des graines de tournesol : le modèle de Vogel place la graine numéro n à r = √n, avec l'angle d'or de 137,5° — le pavage le plus régulier qui soit. Les botanistes appellent cela la phyllotaxie.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Pierre_de_Fermat' target='_blank' rel='noopener'>Pierre de Fermat</a> la décrit en 1636 dans sa correspondance avec le père Mersenne. En 1979, le physicien Helmut Vogel montre qu'elle modélise exactement la disposition des graines du tournesol, pourvu qu'on tourne de l'<a href='https://fr.wikipedia.org/wiki/Nombre_d%27or' target='_blank' rel='noopener'>angle d'or</a> de 137,5° entre chaque graine.",
+    world: "C'est la spirale des graines de tournesol : le modèle de Vogel place la graine numéro n à r = √n, avec l'angle d'or de 137,5° — le pavage le plus régulier qui soit. Les botanistes appellent cela la <a href='https://fr.wikipedia.org/wiki/Phyllotaxie' target='_blank' rel='noopener'>phyllotaxie</a>.",
     make() {
       const turns = ri(4, 8), thm = TAU * turns;
       return {
@@ -471,7 +488,8 @@ const FAMILIES = [
 
   { label: 'Lemniscates', palier: 5, sys: 'polar',
     watch: "Le symbole de l'infini : un huit couché, parcouru d'un seul trait continu qui se croise en son centre. Deux variantes : celle de Bernoulli, aux boucles rondes, et celle de Gerono, aux boucles aplaties.",
-    math: "La lemniscate de Bernoulli, (x² + y²)² = a²·(x² − y²), est l'ensemble des points dont le produit des distances à deux foyers est constant — un cas particulier des ovales de Cassini. Jacques Bernoulli la baptisa lemniscus, « ruban », en 1694, et l'étude de sa longueur d'arc a donné naissance aux fonctions elliptiques. La lemniscate de Gerono, x⁴ = a²·(x² − y²), lui ressemble mais est une tout autre courbe.",
+    math: "La lemniscate de Bernoulli, (x² + y²)² = a²·(x² − y²), est l'ensemble des points dont le produit des distances à deux foyers est constant — un cas particulier des <a href='https://fr.wikipedia.org/wiki/Ovale_de_Cassini' target='_blank' rel='noopener'>ovales de Cassini</a>. Jacques Bernoulli la baptisa lemniscus, « ruban », en 1694, et l'étude de sa longueur d'arc a donné naissance aux fonctions elliptiques. La lemniscate de Gerono, x⁴ = a²·(x² − y²), lui ressemble mais est une tout autre courbe.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacques Bernoulli</a> baptise sa lemniscate en 1694 ; le comte Fagnano découvre en 1718 comment doubler ses arcs, et un <a href='https://fr.wikipedia.org/wiki/Carl_Friedrich_Gauss' target='_blank' rel='noopener'>Gauss</a> de dix-neuf ans en tire en 1796 la constante lemniscatique — le chemin qui mène aux <a href='https://fr.wikipedia.org/wiki/Fonction_elliptique' target='_blank' rel='noopener'>fonctions elliptiques</a>. La variante aplatie porte le nom du Français Camille-Christophe Gerono.",
     world: "Le symbole ∞ choisi par Wallis en 1655, les circuits en huit des trains miniatures — et l'analemme, cette figure que dessine le Soleil photographié chaque jour à la même heure pendant un an, ressemble à une lemniscate de Gerono déséquilibrée.",
     make() {
       const type = pick(['bernoulli', 'gerono']);
@@ -502,6 +520,7 @@ const FAMILIES = [
   { label: 'Rose de Maurer', palier: 5, sys: 'polar',
     watch: "Une rosace visitée par sauts : on parcourt la rosace en avançant toujours du même angle d, et on relie les étapes successives par des segments de droite. La dentelle naît des segments, pas de la rosace.",
     math: "On place les points de la rosace r = sin(nθ) aux angles θ = 0°, d°, 2d°, … et on les relie dans l'ordre. Si d est premier avec 360, on visite 360 points distincts avant de boucler : c'est l'arithmétique modulaire qui décide du motif.",
+    hist: "Peter M. Maurer décrit ces roses en 1987 dans un article au titre en clin d'œil : « A Rose is a Rose… ». Elles sont depuis un classique de l'<a href='https://fr.wikipedia.org/wiki/Art_génératif' target='_blank' rel='noopener'>art génératif</a> et un joli prétexte pour découvrir l'<a href='https://fr.wikipedia.org/wiki/Arithmétique_modulaire' target='_blank' rel='noopener'>arithmétique modulaire</a>.",
     world: "Décrites par Peter Maurer en 1987, ces roses sont une porte d'entrée vers l'art algorithmique : deux entiers suffisent à engendrer une infinité de dentelles, cousines des motifs de fils tendus (string art).",
     make() {
       const n = ri(2, 7);
@@ -526,6 +545,7 @@ const FAMILIES = [
   { label: 'Folium de Descartes', palier: 5,
     watch: "Une feuille élégante formée par une boucle, prolongée par deux ailes qui filent le long d'une droite oblique qu'elles ne toucheront jamais.",
     math: "x³ + y³ = 3a·xy : une équation cubique symétrique en x et y. Descartes la proposa en 1638 comme défi à Fermat, qui sut y tracer des tangentes — un préambule au calcul différentiel. L'asymptote oblique a pour équation x + y + a = 0.",
+    hist: "En 1638, <a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>Descartes</a> met <a href='https://fr.wikipedia.org/wiki/Pierre_de_Fermat' target='_blank' rel='noopener'>Fermat</a> au défi de tracer la tangente à cette courbe ; Fermat y parvient avec élégance — un épisode du duel savant qui préparait le <a href='https://fr.wikipedia.org/wiki/Calcul_infinitésimal' target='_blank' rel='noopener'>calcul infinitésimal</a> de Newton et Leibniz.",
     world: "Le folium est un classique de la géométrie : il montre qu'une équation implicite toute simple peut cacher une boucle, un point double et une asymptote — et que « tracer une courbe » est déjà un vrai problème mathématique.",
     make() {
       const a = ri(1, 3);
@@ -550,7 +570,8 @@ const FAMILIES = [
   { label: 'Courbe de Lissajous', palier: 2,
     watch: "Un point dont la position horizontale et la position verticale oscillent chacune comme un sinus, mais à des vitesses différentes. En se combinant, ces deux va-et-vient tissent une grille de boucles entrelacées.",
     math: "C'est une courbe paramétrée : x et y sont deux fonctions d'un « temps » t. Quand le rapport des fréquences a/b est une fraction simple, les deux oscillations se resynchronisent périodiquement et la courbe se referme. Avec un rapport irrationnel, elle ne se refermerait jamais et finirait par remplir tout le carré.",
-    world: "C'est la figure qu'affiche un oscilloscope quand on lui envoie deux signaux électriques : les ingénieurs lisent d'un coup d'œil le rapport de fréquences et le déphasage. Jules Lissajous les produisait dès 1857 avec des miroirs fixés sur des diapasons.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Nathaniel_Bowditch' target='_blank' rel='noopener'>Nathaniel Bowditch</a> les entrevoit en 1815 avec un pendule composé, mais c'est <a href='https://fr.wikipedia.org/wiki/Jules_Lissajous' target='_blank' rel='noopener'>Jules Lissajous</a> qui les rend célèbres en 1857, en croisant les vibrations de deux diapasons munis de miroirs — l'un des premiers « écrans » de l'histoire de la physique.",
+    world: "C'est la figure qu'affiche un <a href='https://fr.wikipedia.org/wiki/Oscilloscope' target='_blank' rel='noopener'>oscilloscope</a> quand on lui envoie deux signaux électriques : les ingénieurs lisent d'un coup d'œil le rapport de fréquences et le déphasage. Jules Lissajous les produisait dès 1857 avec des miroirs fixés sur des diapasons.",
     make() {
       let a = ri(1, 9), b = ri(1, 9);
       while (gcd(a, b) > 1 || a === b) { a = ri(1, 9); b = ri(1, 9); }
@@ -568,6 +589,7 @@ const FAMILIES = [
     sys: 'polar',
     watch: "L'angle θ tourne régulièrement autour du centre pendant que le rayon r grandit et rétrécit comme un cosinus. Chaque aller-retour du rayon dessine un pétale.",
     math: "C'est une courbe en coordonnées polaires : au lieu de repérer un point par (x, y), on le repère par sa distance au centre r et son angle θ. Petit théorème surprenant : si k est un entier impair la rosace a k pétales, s'il est pair elle en a 2k ; et si k est une fraction p/q, il faut q tours complets pour qu'elle se referme.",
+    hist: "Le moine et mathématicien <a href='https://fr.wikipedia.org/wiki/Luigi_Guido_Grandi' target='_blank' rel='noopener'>Guido Grandi</a> les baptise rhodonea — de rhodon, la rose — en 1728, et en offre un bouquet mathématique dans ses lettres à Leibniz. Elles restent le plus joli exercice d'initiation aux <a href='https://fr.wikipedia.org/wiki/Coordonnées_polaires' target='_blank' rel='noopener'>coordonnées polaires</a>.",
     world: "On retrouve ces formes dans les diagrammes de rayonnement des antennes, la disposition des pétales de certaines fleurs, et les rosaces des cathédrales gothiques qui leur ont donné leur nom.",
     make() {
       let n = ri(2, 9), d = ri(1, 7);
@@ -587,7 +609,8 @@ const FAMILIES = [
   { label: 'Spirographe (hypotrochoïde)', palier: 3,
     watch: "Un petit cercle roule à l'intérieur d'un grand cercle, et l'on suit la trajectoire d'un point fixé au petit cercle — exactement le trou du stylo dans le jouet Spirographe.",
     math: "La position du stylo est la somme de deux rotations : celle du centre du petit cercle, et celle du stylo autour de ce centre. Le nombre de tours nécessaires pour que le dessin se referme dépend du PGCD des deux rayons : c'est de l'arithmétique déguisée en dessin.",
-    world: "Au-delà du jouet, ces courbes décrivent le mouvement des trains d'engrenages, et servent à graver les guillochis — ces fins entrelacs qui protègent billets de banque et passeports de la contrefaçon.",
+    hist: "La théorie des roulettes remonte à <a href='https://fr.wikipedia.org/wiki/Albrecht_Dürer' target='_blank' rel='noopener'>Albrecht Dürer</a> (1525) et aux horlogers du XVIIᵉ siècle. Les tours à <a href='https://fr.wikipedia.org/wiki/Guillochis' target='_blank' rel='noopener'>guillocher</a> gravent ces entrelacs sur montres et billets dès le XVIIIᵉ, avant que l'ingénieur Denys Fisher n'en fasse un jouet planétaire : le <a href='https://fr.wikipedia.org/wiki/Spirographe' target='_blank' rel='noopener'>Spirographe</a>, lancé en 1965.",
+    world: "Au-delà du jouet, ces courbes décrivent le mouvement des trains d'engrenages, et servent à graver les <a href='https://fr.wikipedia.org/wiki/Guillochis' target='_blank' rel='noopener'>guillochis</a> — ces fins entrelacs qui protègent billets de banque et passeports de la contrefaçon.",
     make() {
       const R = ri(4, 12);
       let r = ri(1, R - 1);
@@ -608,6 +631,7 @@ const FAMILIES = [
   { label: 'Épitrochoïde', palier: 3,
     watch: "Le même mécanisme que le spirographe, mais cette fois le petit cercle roule à l'extérieur du grand. Les boucles se déploient vers le dehors au lieu de se creuser vers le dedans.",
     math: "Toujours deux rotations additionnées — seul un signe change dans les formules par rapport à l'hypotrochoïde. Vue depuis la Terre, la trajectoire apparente d'une autre planète est une épitrochoïde : c'est ce qui rendait le mouvement des planètes si mystérieux avant Copernic.",
+    hist: "Pour « sauver les apparences » du mouvement des planètes, <a href='https://fr.wikipedia.org/wiki/Claude_Ptolémée' target='_blank' rel='noopener'>Ptolémée</a> empile les <a href='https://fr.wikipedia.org/wiki/Épicycle' target='_blank' rel='noopener'>épicycles</a> — des cercles sur des cercles — pendant quatorze siècles, jusqu'à ce que <a href='https://fr.wikipedia.org/wiki/Nicolas_Copernic' target='_blank' rel='noopener'>Copernic</a> puis Kepler simplifient le ciel. La courbe prend sa revanche industrielle en 1957 dans le <a href='https://fr.wikipedia.org/wiki/Moteur_Wankel' target='_blank' rel='noopener'>moteur Wankel</a>.",
     world: "Le carter du moteur rotatif Wankel (celui des Mazda RX) a exactement cette forme, et les « rétrogradations » des planètes dans le ciel nocturne en sont le grand exemple astronomique.",
     make() {
       const R = ri(3, 9);
@@ -629,6 +653,7 @@ const FAMILIES = [
   { label: 'Hypocycloïde à pointes', palier: 3,
     watch: "Le cas limite du spirographe : le point suivi est exactement sur le bord du petit cercle. Chaque fois qu'il touche le grand cercle, sa vitesse s'annule un instant — cela crée une pointe.",
     math: "Si le grand rayon vaut k fois le petit, la courbe a k pointes : 3 donne la deltoïde, 4 l'astroïde. L'astroïde cache une équation d'une élégance rare : x^(2/3) + y^(2/3) = 1 — une cousine du cercle où les carrés sont remplacés par des puissances 2/3.",
+    hist: "L'astronome danois <a href='https://fr.wikipedia.org/wiki/Ole_Christensen_Rømer' target='_blank' rel='noopener'>Ole Rømer</a> — celui-là même qui mesura la vitesse de la lumière — étudie ces courbes en 1674 pour dessiner des dents d'engrenages qui roulent sans frotter. <a href='https://fr.wikipedia.org/wiki/Leonhard_Euler' target='_blank' rel='noopener'>Euler</a> reprend l'<a href='https://fr.wikipedia.org/wiki/Astroïde' target='_blank' rel='noopener'>astroïde</a> et la deltoïde au siècle suivant.",
     world: "L'astroïde apparaît comme l'enveloppe d'une échelle qui glisse le long d'un mur : toutes les positions successives de l'échelle dessinent cette courbe en creux.",
     make() {
       const k = ri(3, 8), R = k, r = 1;
@@ -648,6 +673,7 @@ const FAMILIES = [
   { label: 'Harmonographe', palier: 4,
     watch: "Deux pendules dessinent ensemble : l'un déplace la feuille, l'autre le stylo. Leurs oscillations s'amortissent peu à peu — la courbe spirale lentement vers le centre en tissant des entrelacs.",
     math: "Chaque pendule oscille comme un sinus, multiplié par une décroissance exponentielle e^(−dt) qui traduit le frottement. Et le détail qui change tout : une fréquence très légèrement décalée (3,02 au lieu de 3) fait tourner la figure sur elle-même à chaque passage. Sans ce décalage, le stylo repasserait toujours au même endroit.",
+    hist: "Le physicien écossais Hugh Blackburn suspend en 1844 un pendule à deux axes ; l'appareil devient l'attraction des salons victoriens, où l'on encadre ses tracés comme des œuvres d'art. C'est l'ancêtre mécanique de l'<a href='https://fr.wikipedia.org/wiki/Art_génératif' target='_blank' rel='noopener'>art génératif</a>.",
     world: "Ces machines ont fasciné les salons victoriens du XIXᵉ siècle. Aujourd'hui, le même modèle mathématique — oscillation amortie — décrit une corde de guitare qui s'éteint, une suspension de voiture ou un pont qui vibre.",
     make() {
       const f1 = ri(1, 6), f2 = ri(1, 6);
@@ -669,7 +695,8 @@ const FAMILIES = [
 
   { label: 'Mélange harmonique', palier: 4,
     watch: "Deux rotations superposées : un grand cercle parcouru à une fréquence, un plus petit à une autre. Le point suit la somme des deux mouvements — comme une planète et sa lune vues de loin.",
-    math: "C'est la brique de base des séries de Fourier : le théorème de Fourier affirme que n'importe quelle courbe fermée peut s'écrire comme une somme de rotations circulaires — des « épicycles ». Ici il n'y en a que deux, et déjà la variété des formes est étonnante.",
+    math: "C'est la brique de base des <a href='https://fr.wikipedia.org/wiki/Série_de_Fourier' target='_blank' rel='noopener'>séries de Fourier</a> : le théorème de Fourier affirme que n'importe quelle courbe fermée peut s'écrire comme une somme de rotations circulaires — des « épicycles ». Ici il n'y en a que deux, et déjà la variété des formes est étonnante.",
+    hist: "Des épicycles de <a href='https://fr.wikipedia.org/wiki/Claude_Ptolémée' target='_blank' rel='noopener'>Ptolémée</a> aux séries de <a href='https://fr.wikipedia.org/wiki/Joseph_Fourier' target='_blank' rel='noopener'>Joseph Fourier</a> (1822), l'idée que tout mouvement périodique se décompose en cercles a mis seize siècles à devenir un théorème. <a href='https://fr.wikipedia.org/wiki/William_Thomson_(Lord_Kelvin)' target='_blank' rel='noopener'>Lord Kelvin</a> la rend mécanique en 1873 : ses machines à engrenages prédisaient les marées dans tous les ports de l'Empire britannique.",
     world: "Ce principe fait tourner le monde numérique : JPEG et MP3 compressent images et sons en gardant les « grands cercles » et en jetant les petits. Et dès 1873, Lord Kelvin construisait des machines à engrenages qui sommaient des rotations pour prédire les marées.",
     make() {
       const a = ri(1, 7);
@@ -690,6 +717,7 @@ const FAMILIES = [
     sys: 'polar',
     watch: "La spirale du nautile. À chaque fraction de tour, le rayon est multiplié par le même facteur : la spirale grandit sans jamais changer de forme.",
     math: "r = e^(bθ) : le rayon croît exponentiellement avec l'angle. Cette spirale est « équiangle » : elle coupe tous les rayons issus du centre sous le même angle. Et elle est autosimilaire : zoomer sur son centre redonne exactement la même spirale, à l'infini. Jacques Bernoulli l'admirait tant qu'il la voulait gravée sur sa tombe : Eadem mutata resurgo — « changée, je renais identique ».",
+    hist: "<a href='https://fr.wikipedia.org/wiki/René_Descartes' target='_blank' rel='noopener'>Descartes</a> la décrit en 1638, mais c'est <a href='https://fr.wikipedia.org/wiki/Jacques_Bernoulli' target='_blank' rel='noopener'>Jacques Bernoulli</a> qui lui voue une passion : il exigea qu'elle orne sa tombe avec la devise Eadem mutata resurgo — « changée, je renais identique ». Ironie posthume : le graveur, dépassé, cisela une banale spirale d'Archimède. Elle y est toujours, à Bâle.",
     world: "La coquille du nautile grandit ainsi car l'animal s'agrandit sans changer de proportions. Même logique pour les bras des galaxies spirales, l'œil des cyclones, et le vol du faucon qui fond sur sa proie en gardant celle-ci sous le même angle de vue.",
     make() {
       const b = rf(0.10, 0.22);
@@ -708,6 +736,7 @@ const FAMILIES = [
     sys: 'polar',
     watch: "Le rayon oscille autour d'une valeur moyenne pendant que l'angle tourne. Selon que l'oscillation dépasse ou non cette moyenne, la courbe forme une pointe, une boucle intérieure, ou reste lisse.",
     math: "r = a + b·cos θ, la famille des limaçons de Pascal. Trois régimes : a = b donne la cardioïde et sa pointe (le rayon s'annule juste un instant) ; a < b fait passer le rayon en négatif, d'où une boucle intérieure ; a > b garde une courbe lisse. Un seul paramètre à franchir, et la forme change de nature — les mathématiciens appellent cela une bifurcation.",
+    hist: "Le limaçon porte le nom d'<a href='https://fr.wikipedia.org/wiki/Étienne_Pascal' target='_blank' rel='noopener'>Étienne Pascal</a>, père de Blaise — un baptême dû à leur ami Roberval. La <a href='https://fr.wikipedia.org/wiki/Cardioïde' target='_blank' rel='noopener'>cardioïde</a> (kardia, le cœur) est nommée par Johann Castillon en 1741. Depuis 1980, elle connaît une seconde jeunesse : c'est très exactement le grand cœur central de l'<a href='https://fr.wikipedia.org/wiki/Ensemble_de_Mandelbrot' target='_blank' rel='noopener'>ensemble de Mandelbrot</a>.",
     world: "La cardioïde est partout : c'est le reflet lumineux au fond d'une tasse de café, la zone de sensibilité des micros « cardioïdes » de studio, et le grand cœur central de la fractale de Mandelbrot.",
     make() {
       const a = ri(1, 3), b = ri(1, 3);
@@ -725,6 +754,7 @@ const FAMILIES = [
   { label: 'Superellipse de Lamé', palier: 5,
     watch: "Un carré qui rêve d'être un cercle. Un seul exposant n règle le « gonflage » de la forme : n = 2 donne l'ellipse, plus grand tend vers le rectangle arrondi, plus petit creuse une étoile.",
     math: "|x/a|ⁿ + |y/b|ⁿ = 1 : on prend l'équation du cercle et on remplace les carrés par une puissance n quelconque. Une idée toute simple — changer un exposant — qui engendre un continuum de formes entre le losange, le cercle et le carré.",
+    hist: "<a href='https://fr.wikipedia.org/wiki/Gabriel_Lamé' target='_blank' rel='noopener'>Gabriel Lamé</a> généralise l'ellipse en 1818 par curiosité d'exposant. Le designer danois <a href='https://fr.wikipedia.org/wiki/Piet_Hein_(physicien)' target='_blank' rel='noopener'>Piet Hein</a> la ressuscite en 1959 : sommé de choisir entre rond-point et rectangle pour la place <a href='https://fr.wikipedia.org/wiki/Sergels_torg' target='_blank' rel='noopener'>Sergels torg</a> à Stockholm, il refuse le dilemme et impose la superellipse.",
     world: "Le designer danois Piet Hein l'a rendue célèbre en dessinant la place Sergels Torg à Stockholm avec une superellipse. Aujourd'hui, les icônes « squircle » de vos smartphones en sont — un compromis élégant entre carré et cercle.",
     make() {
       const n = pick([rf(0.6, 0.9), rf(1.2, 1.8), rf(2.5, 5)]);
@@ -745,6 +775,7 @@ const FAMILIES = [
   { label: 'Trochoïde (roue qui roule)', palier: 3,
     watch: "La trajectoire d'un point accroché à une roue qui roule sur une route — ce que dessine une valve de vélo la nuit, ou un catadioptre dans les phares.",
     math: "Selon la distance d du point au centre de la roue : d < 1 (à l'intérieur) donne une ondulation douce, d = 1 (sur la jante) la cycloïde et ses rebroussements, d > 1 (à l'extérieur, comme le rebord d'une roue de train) des boucles — ce point recule par rapport au sol à chaque tour !",
+    hist: "La <a href='https://fr.wikipedia.org/wiki/Cycloïde' target='_blank' rel='noopener'>cycloïde</a> fut « l'Hélène des géomètres » : Galilée, Torricelli, <a href='https://fr.wikipedia.org/wiki/Blaise_Pascal' target='_blank' rel='noopener'>Pascal</a> et Roberval se disputèrent ses secrets. En 1696, <a href='https://fr.wikipedia.org/wiki/Jean_Bernoulli' target='_blank' rel='noopener'>Jean Bernoulli</a> lance le défi de la <a href='https://fr.wikipedia.org/wiki/Courbe_brachistochrone' target='_blank' rel='noopener'>brachistochrone</a> ; Newton, piqué au vif, le résout en une nuit. <a href='https://fr.wikipedia.org/wiki/Christiaan_Huygens' target='_blank' rel='noopener'>Huygens</a>, lui, en avait fait le cœur de ses horloges dès 1673.",
     world: "La cycloïde est une star de l'histoire des maths : c'est la brachistochrone, le toboggan le plus rapide entre deux points (défi de Jean Bernoulli, 1696, résolu par Newton en une nuit), et Huygens en a fait des horloges à balancier parfaitement régulier.",
     make() {
       const d = pick([rf(0.4, 0.8), 1, rf(1.3, 2.2)]);
@@ -764,6 +795,7 @@ const FAMILIES = [
     sys: 'polar',
     watch: "Une courbe polaire où trois termes se disputent le rayon : une respiration exponentielle, une oscillation rapide qui découpe les ailes, et une modulation très lente qui fait que chaque tour diffère du précédent.",
     math: "Découverte par Temple Fay en 1989, cette formule mélange e^(cos θ), un cosinus et une puissance cinquième de sinus. Le terme sin⁵(θ/12) a une période de 24π : il faut 12 tours complets pour que le motif entier apparaisse. C'est un bel exemple de superposition de périodes différentes.",
+    hist: "Temple H. Fay publie cette courbe en 1989 dans l'American Mathematical Monthly ; devenue virale avant Internet, elle est aujourd'hui un classique des cours de <a href='https://fr.wikipedia.org/wiki/Coordonnées_polaires' target='_blank' rel='noopener'>coordonnées polaires</a> et des galeries de tracés mathématiques.",
     world: "Le papillon montre qu'une formule d'une ligne peut engendrer une forme organique et vivante — c'est exactement la démarche de l'art génératif, et une porte d'entrée ludique vers les mathématiques expérimentales sur ordinateur.",
     make() {
       const A = ri(2, 4), B = ri(3, 6);
@@ -940,9 +972,10 @@ function generate() {
   document.getElementById('family').textContent = fam.label;
   document.getElementById('formula').innerHTML = curve.formula;
   document.getElementById('note').textContent = curve.note;
-  document.getElementById('watch').textContent = fam.watch;
-  document.getElementById('mathidea').textContent = fam.math;
-  document.getElementById('world').textContent = fam.world;
+  document.getElementById('watch').innerHTML = fam.watch;
+  document.getElementById('mathidea').innerHTML = fam.math;
+  document.getElementById('hist').innerHTML = fam.hist;
+  document.getElementById('world').innerHTML = fam.world;
 
   const pts = [];
   const B = curve.box || null;
